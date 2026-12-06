@@ -16,7 +16,17 @@
     
     
     
+    
     <item>
+      <title>Version 1.8.0</title>
+      <pubDate>Sun, 06 Dec 2026 16:45:54 +0300</pubDate>
+      <sparkle:version>83</sparkle:version>
+      <sparkle:shortVersionString>1.8.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul><li><strong>The trial starts when you use Pro</strong> — Installing Hutch no longer starts the 14 days. The clock starts the first time you use a Pro feature, so you only spend it on things you try.</li><li><strong>Reminders that name what you used</strong> — Trial reminders mention the Pro features you actually used, and stay quiet about the ones you haven&#x27;t touched.</li><li><strong>A summary at the end</strong> — When the trial finishes, one sheet shows what you used and what stays free. Nothing about it leaves your Mac.</li><li><strong>One extra week, once</strong> — If you used Pro on only a few days, Hutch offers a single 7-day extension. Take it or leave it; there is no second one.</li><li><strong>Stash keeps one shelf</strong> — Without a licence, Stash still holds one file at a time. Your shelves and files stay where they are.</li><li><strong>Reaper, one quit a day</strong> — Reaper still scans and reviews. After the trial it quits the biggest finding once a day, and a licence lifts that.</li><li><strong>Tab into Pro in Pounce</strong> — Pounce hides its Pro answers after the trial. Press Tab to see what they would have been, in a Pro scope.</li><li><strong>Type it like you&#x27;d say it</strong> — Watch a reminder get made from one typed line: &quot;push-ups every 1h&quot;, then Return.</li><li><strong>Snooze it your way</strong> — See a due reminder snooze to a small tab on the screen edge, and wait there until you want it back.</li><li><strong>A break on every display</strong> — See the full-screen break dim the display, count down, and end by itself.</li><li><strong>Add tile in Browser Picker</strong> — Add a browser from the picker itself, hide the ones you never use, and the panel now fits its content.</li><li><strong>What&#x27;s New plays demos</strong> — The tour shows live, clickable demos of the real views instead of describing them.</li><li><strong>It stays still</strong> — Hovering the snoozed reminder&#x27;s tab at the edge of the screen no longer makes it jump back and forth.</li></ul>]]></description>
+      <enclosure url="https://github.com/Coursion-Studio/hutch/releases/download/v1.8.0/Hutch-1.8.0.dmg" type="application/octet-stream" sparkle:edSignature="25IbKe5Rd5PwqItVKxOdFepNjoE1JhpotZj8+vu4tWb46LEXoWe3dpP/00QhwisCW08yUpFOZX3piZoXntdtAA==" length="31283721" />
+    </item>
+<item>
       <title>Version 1.7.0</title>
       <pubDate>Fri, 20 Nov 2026 15:11:33 +0300</pubDate>
       <sparkle:version>82</sparkle:version>
