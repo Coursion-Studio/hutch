@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Hutch — A drawer of Mac utilities</title>
-  <meta name="description" content="Seven native Mac tools in one menu bar app: a ⌘Space launcher, window snapping, a drag-and-drop file shelf, system toggles, a browser picker, a resource reaper and a live system monitor. Free to download; $29 once unlocks every tool." />
+  <meta name="description" content="Seven native Mac tools in one menu bar app: a ⌘Space launcher, window snapping, a drag-and-drop file shelf, system toggles, a browser picker, a resource reaper and a live system monitor. Free to download, with a 14-day trial of everything. Toggles, Window Manager, Browser Picker and everyday Pounce stay free forever; $29 once unlocks the rest." />
   <link rel="canonical" href="https://hutch.coursion.studio/" />
   <link rel="icon" type="image/png" href="img/favicon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="stylesheet" href="styles.css?v=d23c048adf" />
   <link rel="stylesheet" href="promo.css" />
   <link rel="stylesheet" href="site.css?v=8bc684e233" />
-  <link rel="stylesheet" href="home.css?v=bca6b7d5ee" />
+  <link rel="stylesheet" href="home.css?v=6f65418ac1" />
   <link rel="preload" as="image" href="img/hutch-icon.webp" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://hutch.coursion.studio/" />
   <meta property="og:title" content="Hutch — A drawer of Mac utilities" />
-  <meta property="og:description" content="A ⌘Space launcher, window snapping, a drag-and-drop shelf, system toggles, link routing, a resource reaper and live Mac stats. Seven native Mac tools, one menu bar icon. Free to download, $29 once for everything." />
+  <meta property="og:description" content="A ⌘Space launcher, window snapping, a drag-and-drop shelf, system toggles, link routing, a resource reaper and live Mac stats. Seven native Mac tools, one menu bar icon. Free to download, free forever for the everyday tools, $29 once for everything." />
   <meta property="og:image" content="https://hutch.coursion.studio/screenshots/hero-dashboard.png?v=5b3410dd2d" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0E0C14" />
@@ -36,7 +36,7 @@
   </script>
   <script>document.documentElement.classList.add("js");window.__rv=setTimeout(function(){document.documentElement.classList.add("reveal-all")},4000);</script>
   <script defer src="site.js?v=d35542de1b"></script>
-  <script defer src="home.js?v=3ea22ba68d"></script>
+  <script defer src="home.js?v=d6a2c11a5e"></script>
   <script defer src="https://polaris-backend-489776622782.europe-west1.run.app/api/v1/analytics/t.js" data-site="hutch.coursion.studio"></script>
   <script>
     !function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister identify reset opt_in_capturing opt_out_capturing set_config debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
@@ -49,7 +49,7 @@
     <div class="promo-strip" role="region" aria-label="Welcome offer"><span><b>New to Hutch?</b> Your first 3 weeks come with 20% off<span class="promo-long"> &mdash; the price shows inside the app</span></span><span class="sep">&middot;</span><a href="https://polaris-backend-489776622782.europe-west1.run.app/dl/hutch" data-download>Download &rarr;</a></div>
     <div class="bar-in">
       <a class="bar-brand" href="#top"><img src="img/hutch-icon.webp" alt="" width="26" height="26" /><span>Hutch</span></a>
-      <a class="bar-ver" href="https://github.com/Coursion-Studio/hutch/releases/latest" aria-label="What's new in Hutch 1.6">1.6</a>
+      <a class="bar-ver" href="https://github.com/Coursion-Studio/hutch/releases/latest" aria-label="What's new in Hutch 1.8">1.8</a>
       <nav class="bar-nav js-bar-nav" aria-label="Main">
         <a href="#try" data-spy="try">Try it</a>
         <a href="#windows" data-spy="windows">Windows</a>
@@ -116,7 +116,7 @@
           <a class="btn primary" href="https://polaris-backend-489776622782.europe-west1.run.app/dl/hutch" data-download>Download for free</a>
           <a class="btn outline" href="pricing.html">Buy — $29</a>
         </div>
-        <p class="req-note rise" style="--d:.24s">macOS 15 (Sequoia) or later · Free to download, $29 once for everything</p>
+        <p class="req-note rise" style="--d:.24s">macOS 15 (Sequoia) or later · Free to download, 14-day trial, $29 once for everything</p>
       </div>
     </div>
   </header>
@@ -243,7 +243,7 @@
         <div class="split-copy">
           <h2 id="stash-title" class="rise">Park files mid-drag</h2>
           <p class="rise" style="--d:.06s">Start dragging and a shelf springs up. Drop files on it, switch apps, then drag them out where they belong. Works with anything you can drag.</p>
-          <p class="aside rise" style="--d:.1s">Shake the cursor, long-press the menu bar icon, or press <span class="combo"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd></span>. Here, just drag the moodboard.</p>
+          <p class="aside rise" style="--d:.1s"><span class="tier tier-paid">Licence</span> After the 14-day trial the shelf keeps holding one file at a time. $29 lifts that. Shake the cursor, long-press the menu bar icon, or press <span class="combo"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd></span>. Here, just drag the moodboard.</p>
         </div>
         <div class="split-stage">
           <div class="stash-fit rise" style="--d:.08s">
@@ -315,6 +315,44 @@
             </div>
           </div>
           <p class="show-status rise js-tgl-status" style="--d:.14s" aria-live="polite">Click the menu bar icon to open Toggles.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="reminders" class="sec sec-split sec-reminders reveal" aria-labelledby="rem-title">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="container split reverse">
+        <div class="split-copy">
+          <h2 id="rem-title" class="rise">Reminders that count down</h2>
+          <p class="rise" style="--d:.06s">Type it the way you'd say it: <i>push-ups every 1h</i>, <i>remind 45m stretch</i>, <i>call mum at 17:30</i>. Each reminder counts down in its own row, snoozes to a small tab at the screen edge, and can dim every display for a break.</p>
+          <p class="aside rise" style="--d:.1s"><span class="tier tier-free">Free forever</span> Part of Toggles, and Pounce makes them too: type <span class="combo"><kbd>remind 45m stretch</kbd></span>. Here, type your own.</p>
+        </div>
+        <div class="split-stage">
+          <div class="show rem rise js-rem" style="--d:.08s">
+            <div class="mesh" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></div>
+            <div class="rem-panel" role="group" aria-label="Reminders">
+              <div class="rem-head">
+                <img src="img/hutch-icon.webp" alt="" width="28" height="28" loading="lazy" />
+                <span><b>Reminders</b><small>Counting down</small></span>
+              </div>
+              <form class="rem-add js-rem-form" autocomplete="off">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <input class="js-rem-q" type="text" placeholder="push-ups every 1h" aria-label="New reminder" spellcheck="false" autocomplete="off" />
+                <kbd aria-hidden="true">↩</kbd>
+              </form>
+              <ul class="rem-list js-rem-list"></ul>
+              <div class="rem-foot">
+                <button type="button" class="rem-break js-rem-break" role="switch" aria-checked="false"><span class="rem-bi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="11" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span class="rem-bt"><b>Break</b><small>Dim every display for 8 seconds</small></span><span class="tgl-sw" aria-hidden="true"><i></i></span></button>
+              </div>
+            </div>
+            <div class="rem-card js-rem-card" role="alert" hidden>
+              <div class="rem-card-top"><span class="rem-card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21a2 2 0 0 0 4 0"/></svg></span><span class="rem-card-tx"><b class="js-rem-card-t"></b><small>Due now</small></span></div>
+              <div class="rem-card-act"><button type="button" class="rem-btn js-rem-snooze">Snooze 5 min</button><button type="button" class="rem-btn ghost js-rem-done">Done</button></div>
+            </div>
+            <button type="button" class="rem-tab js-rem-tab" hidden aria-label="Bring back the snoozed reminder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21a2 2 0 0 0 4 0"/></svg><b class="js-rem-tab-t"></b></button>
+            <div class="rem-dim js-rem-dim" hidden><div><b>Take a break</b><span class="js-rem-dim-n">8</span><small>Esc skips it. Your apps keep running.</small></div></div>
+          </div>
+          <p class="show-status rise js-rem-status" style="--d:.14s" aria-live="polite">Type a reminder and press Return.</p>
         </div>
       </div>
     </section>
@@ -424,7 +462,7 @@
         <div class="sec-head center">
           <h2 id="rpr-title" class="rise" style="--d:.08s">Find what's eating your Mac. Quit it one app at a time.</h2>
           <p class="rise" style="--d:.14s">Reaper samples CPU, memory, power and GPU, flags hogs, idle apps, zombies and apps deleted from disk, then shows them to you one by one. Quit asks the app politely so it can save first. Nothing quits without you.</p>
-          <p class="aside rise" style="--d:.2s"><span class="tier tier-paid">Licence</span> Type <span class="combo"><kbd>reap</kbd></span> in Pounce, or let it scan on a schedule.</p>
+          <p class="aside rise" style="--d:.2s"><span class="tier tier-paid">Licence</span> After the trial Reaper still scans and reviews, and quits one finding a day. $29 lifts that. Type <span class="combo"><kbd>reap</kbd></span> in Pounce, or let it scan on a schedule.</p>
         </div>
       </div>
     </section>
@@ -597,7 +635,7 @@
             <div class="tc-foot"><span>Type</span><span class="combo"><kbd>pulse</kbd></span><span>in Pounce</span><a class="tc-see" href="#pulse" aria-label="See Pulse in action">See it<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></svg></a></div>
           </li>
         </ul>
-        <p class="tool-legend rise" style="--d:.32s"><span class="lg"><span class="tier tier-free">Free forever</span> Toggles, Window Manager, Browser Picker</span><span class="lg"><span class="tier tier-mixed">Partly free</span> Pounce and Pulse</span><span class="lg"><span class="tier tier-paid">$29 licence</span> Stash, Reaper and the power features of Pounce and Pulse</span></p>
+        <p class="tool-legend rise" style="--d:.32s"><span class="lg"><span class="tier tier-free">Free forever</span> Toggles, Window Manager, Browser Picker and the everyday Pounce launcher</span><span class="lg"><span class="tier tier-mixed">Partly free</span> Pounce and Pulse: the power features need a licence</span><span class="lg"><span class="tier tier-paid">$29 licence</span> After the trial Stash keeps one shelf and Reaper quits one finding a day; a licence lifts both</span></p>
       </div>
     </section>
 
@@ -614,7 +652,7 @@
             <p class="promo-line">New here? <span data-promo-price>$23.20</span> in your first 3 weeks, inside Hutch.</p>
             <span class="price-rule" aria-hidden="true"></span>
             <ul class="price-list">
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Stash, Reaper and the power features of Pounce and Pulse</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited Stash, every Reaper quit, and the power features of Pounce and Pulse</li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Three Macs on one licence</li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Every 1.x update included</li>
             </ul>
@@ -623,7 +661,7 @@
         </div>
         <div class="sec-head center">
           <h2 id="price-title" class="rise" style="--d:.08s">Free to start, $29 for everything</h2>
-          <p class="rise" style="--d:.14s">Download Hutch for free. $29 once unlocks Stash, Reaper and the power features of Pounce and Pulse, and these stay free forever:</p>
+          <p class="rise" style="--d:.14s">Download Hutch and try all of it for 14 days. The clock starts the first time you use a Pro feature. After that, these stay free forever, Stash keeps one shelf and Reaper quits one finding a day. $29 once unlocks the rest:</p>
           <ul class="free-chips rise" style="--d:.2s">
             <li><img src="img/toggles.webp" alt="" width="18" height="18" loading="lazy" />Toggles</li>
             <li><img src="img/window-manager.webp" alt="" width="18" height="18" loading="lazy" />Window Manager</li>
@@ -641,7 +679,7 @@
     <div class="container">
       <section id="download" class="cta-band tight">
         <h2>Open the drawer.</h2>
-        <p class="lede">Free to download. $29 once unlocks the whole drawer on three Macs with every 1.x release — and Toggles, Window Manager and Browser Picker stay free forever.</p>
+        <p class="lede">Free to download, with a 14-day trial. Toggles, Window Manager, Browser Picker and everyday Pounce stay free forever; $29 once unlocks the whole drawer on three Macs with every 1.x release.</p>
         <div class="cta-row">
           <a class="btn primary" href="https://polaris-backend-489776622782.europe-west1.run.app/dl/hutch" data-download>Download for free</a>
           <a class="btn outline" href="pricing.html">Buy — $29</a>

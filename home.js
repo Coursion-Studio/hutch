@@ -1483,6 +1483,209 @@
     }, () => { if (!touched) demo.stop(); }, 0.5);
   })();
 
+  // ─── Reminders ───
+
+  (() => {
+    const stage = $(".js-rem");
+    if (!stage) return;
+    const list = $(".js-rem-list", stage);
+    const form = $(".js-rem-form", stage);
+    const input = $(".js-rem-q", stage);
+    const card = $(".js-rem-card", stage);
+    const cardTitle = $(".js-rem-card-t", stage);
+    const tab = $(".js-rem-tab", stage);
+    const tabTime = $(".js-rem-tab-t", stage);
+    const dim = $(".js-rem-dim", stage);
+    const dimCount = $(".js-rem-dim-n", stage);
+    const breakBtn = $(".js-rem-break", stage);
+    const status = $(".js-rem-status");
+    const BELL = glyph('<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21a2 2 0 0 0 4 0"/>');
+    const CLOSE = glyph('<path d="M6 6l12 12M18 6 6 18"/>');
+    const UNIT = { s: 1000, m: 60000, h: 3600000 };
+    const demo = timeline();
+    const items = [];
+    let nextId = 1, shown = null, touched = false, played = false, ticker = 0, breakTimer = 0, breakEnd = 0;
+
+    const say = (t) => { status.textContent = t; };
+    const clock = (ms) => {
+      const s = Math.max(0, Math.ceil(ms / 1000));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      const mm = String(m).padStart(h ? 2 : 1, "0"), ss = String(r).padStart(2, "0");
+      return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    };
+    const every = (ms) => (ms % 3600000 === 0 ? ms / 3600000 + "h" : ms % 60000 === 0 ? ms / 60000 + "m" : ms / 1000 + "s");
+
+    function parse(text) {
+      const t = text.trim().replace(/\s+/g, " ");
+      let name, n, u, m;
+      if ((m = t.match(/^(.+?) every (\d+) ?([smh])$/i))) [, name, n, u] = m;
+      else if ((m = t.match(/^every (\d+) ?([smh]) (.+)$/i))) [, n, u, name] = m;
+      if (name) {
+        const ms = +n * UNIT[u.toLowerCase()];
+        return ms ? { name, ms, repeat: ms } : null;
+      }
+      if ((m = t.match(/^remind (\d+) ?([smh]) (.+)$/i))) return { name: m[3], ms: +m[1] * UNIT[m[2].toLowerCase()] };
+      if ((m = t.match(/^(.+?) at (\d{1,2}):(\d{2})$/i))) {
+        if (+m[2] > 23 || +m[3] > 59) return null;
+        const at = new Date();
+        at.setHours(+m[2], +m[3], 0, 0);
+        if (at <= Date.now()) at.setDate(at.getDate() + 1);
+        return { name: m[1], ms: at - Date.now(), clock: m[2].padStart(2, "0") + ":" + m[3] };
+      }
+      return null;
+    }
+
+    function add(spec) {
+      const it = { id: nextId++, name: spec.name[0].toUpperCase() + spec.name.slice(1), repeat: spec.repeat || 0, clock: spec.clock, due: Date.now() + spec.ms, state: "wait" };
+      items.push(it);
+      const li = document.createElement("li");
+      li.className = "rem-row";
+      li.innerHTML = `<span class="rem-ico">${BELL}</span><span class="rem-tx"><b></b><small></small></span><span class="rem-count"></span><button type="button" class="rem-x" aria-label="Delete reminder">${CLOSE}</button>`;
+      $("b", li).textContent = it.name;
+      $(".rem-x", li).addEventListener("click", () => { touch(); remove(it); say("Deleted."); });
+      it.li = li;
+      list.appendChild(li);
+      paint(it);
+      return it;
+    }
+    function remove(it) {
+      const i = items.indexOf(it);
+      if (i >= 0) items.splice(i, 1);
+      it.li.remove();
+      if (shown === it) hideCard();
+      if (it.state === "snoozed") tab.hidden = true;
+    }
+    function paint(it, now = Date.now()) {
+      const note = it.state === "snoozed" ? "Snoozed" : it.repeat ? "Every " + every(it.repeat) : it.clock ? "At " + it.clock : "Once";
+      $("small", it.li).textContent = it.state === "due" ? "Due now" : note;
+      $(".rem-count", it.li).textContent = it.state === "due" ? "0:00" : clock(it.due - now);
+      it.li.classList.toggle("due", it.state === "due");
+    }
+    function showCard(it) {
+      shown = it;
+      cardTitle.textContent = it.name;
+      card.hidden = false;
+      card.style.animation = "none";
+      void card.offsetWidth;
+      card.style.animation = "";
+      say("It's due. Snooze it, or mark it done.");
+    }
+    function hideCard() { shown = null; card.hidden = true; }
+    function fire(it) {
+      it.state = "due";
+      tab.hidden = true;
+      paint(it);
+      showCard(it);
+    }
+    function snooze(it) {
+      it.state = "snoozed";
+      it.due = Date.now() + 300000;
+      hideCard();
+      tab.hidden = false;
+      tab.dataset.id = it.id;
+      tabTime.textContent = clock(300000);
+      paint(it);
+      say("Snoozed. It waits as a tab on the screen edge.");
+    }
+    function tick() {
+      const now = Date.now();
+      items.slice().forEach((it) => {
+        if (it.state === "due") return;
+        if (now >= it.due) fire(it);
+        else paint(it, now);
+      });
+      const snoozed = items.find((it) => it.state === "snoozed");
+      if (snoozed && !tab.hidden) tabTime.textContent = clock(snoozed.due - now);
+    }
+    function touch() { touched = true; demo.stop(); }
+
+    function endBreak() {
+      clearInterval(breakTimer);
+      dim.hidden = true;
+      breakBtn.setAttribute("aria-checked", "false");
+    }
+    function startBreak() {
+      clearInterval(breakTimer);
+      breakBtn.setAttribute("aria-checked", "true");
+      breakEnd = Date.now() + 8000;
+      dim.hidden = false;
+      dimCount.textContent = "8";
+      say("Every display dims. It ends by itself, or press Esc.");
+      breakTimer = setInterval(() => {
+        const left = Math.ceil((breakEnd - Date.now()) / 1000);
+        if (left <= 0) { endBreak(); say("The break ended by itself."); }
+        else dimCount.textContent = String(left);
+      }, 250);
+    }
+    function submit() {
+      const spec = parse(input.value);
+      if (!spec || !spec.name || !spec.ms) { say("Try “stretch every 30m”, “remind 45m stretch” or “call mum at 17:30”."); return; }
+      const it = add(spec);
+      input.value = "";
+      say(`“${it.name}” is counting down.`);
+    }
+
+    breakBtn.addEventListener("click", () => { touch(); if (breakBtn.getAttribute("aria-checked") === "true") endBreak(); else startBreak(); });
+    dim.addEventListener("click", () => { endBreak(); say("Break skipped."); });
+    stage.addEventListener("keydown", (e) => { if (e.key === "Escape" && !dim.hidden) { endBreak(); say("Break skipped."); } });
+    $(".js-rem-snooze", stage).addEventListener("click", () => { touch(); if (shown) snooze(shown); });
+    $(".js-rem-done", stage).addEventListener("click", () => {
+      touch();
+      if (!shown) return;
+      const it = shown;
+      hideCard();
+      if (it.repeat) { it.state = "wait"; it.due = Date.now() + it.repeat; paint(it); say("Done. It counts down again."); }
+      else { remove(it); say("Done."); }
+    });
+    tab.addEventListener("click", () => {
+      touch();
+      const it = items.find((x) => String(x.id) === tab.dataset.id);
+      if (it) fire(it);
+    });
+    form.addEventListener("submit", (e) => { e.preventDefault(); touch(); submit(); });
+    input.addEventListener("input", touch);
+
+    let seeded = false;
+    const seed = () => {
+      if (seeded) return;
+      seeded = true;
+      add({ name: "Stretch", ms: 7000 });
+      if (still.matches) add({ name: "Push-ups", ms: 3600000, repeat: 3600000 });
+    };
+
+    function type(text, done) {
+      let i = 0;
+      const step = () => {
+        input.value = text.slice(0, ++i);
+        if (i < text.length) demo.at(55, step); else demo.at(380, done);
+      };
+      step();
+    }
+    watch(stage, () => {
+      seed();
+      if (!ticker) ticker = setInterval(tick, 500);
+      tick();
+      if (played || touched || still.matches) return;
+      played = true;
+      demo.at(500, () => {
+        say("Type it the way you'd say it.");
+        type("push-ups every 1h", () => { submit(); });
+      });
+      const await_ = () => {
+        if (touched) return;
+        if (shown) {
+          demo.at(1600, () => { if (shown) snooze(shown); });
+          demo.at(4200, () => startBreak());
+        } else demo.at(300, await_);
+      };
+      demo.at(3200, await_);
+    }, () => {
+      clearInterval(ticker);
+      ticker = 0;
+      if (!touched) demo.stop();
+    }, 0.4);
+  })();
+
   // ─── Browser Picker ───
 
   (() => {

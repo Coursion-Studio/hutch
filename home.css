@@ -1303,6 +1303,117 @@ button.sw { cursor: pointer; }
 .tgl-open img { width: 18px; height: 18px; border-radius: 5px; }
 .tgl-foot svg { width: 15px; height: 15px; }
 
+/* ─── reminders ─── */
+
+.rem { min-height: 500px; max-width: 620px; display: flex; align-items: center; justify-content: center; padding: 30px 24px; }
+.rem-panel {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 320px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  color: var(--text-primary);
+  background:
+    radial-gradient(260px circle at 20% -10%, color-mix(in srgb, var(--pal-accent) 18%, transparent), transparent),
+    color-mix(in srgb, var(--pal-base) 55%, #1d1b22);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 26px 50px -12px rgb(0 0 0 / 0.7);
+}
+.rem-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 10px; }
+.rem-head img { width: 28px; height: 28px; border-radius: 7px; }
+.rem-head > span { display: flex; flex-direction: column; gap: 1px; }
+.rem-head b { font-size: 14px; font-weight: 700; }
+.rem-head small { font-size: 10.5px; font-weight: 500; color: var(--text-tertiary); }
+.rem-add { display: flex; align-items: center; gap: 7px; height: 32px; margin: 0 12px 12px; padding: 0 8px 0 10px; border-radius: 9px; background: rgb(255 255 255 / 0.05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); color: var(--text-tertiary); }
+.rem-add:focus-within { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pal-accent) 60%, transparent); }
+.rem-add svg { width: 12px; height: 12px; flex: none; }
+.rem-add input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; outline: none; font: 400 12.5px var(--sans); color: var(--text-primary); caret-color: var(--pal-accent); -webkit-appearance: none; appearance: none; }
+.rem-add input::placeholder { color: var(--text-tertiary); opacity: 1; }
+.rem-add kbd { flex: none; min-width: 20px; padding: 1px 5px; border-radius: 5px; background: rgb(255 255 255 / 0.08); font: 600 10.5px var(--sans); text-align: center; color: var(--text-secondary); }
+.rem-list { display: flex; flex-direction: column; gap: 7px; min-height: 120px; margin: 0; padding: 12px; list-style: none; border-top: 1px solid rgb(255 255 255 / 0.06); }
+.rem-list:empty::before { content: "Nothing counting down"; display: block; padding: 40px 0; font-size: 12px; font-weight: 500; text-align: center; color: var(--text-tertiary); }
+.rem-row { --t: #FF9F0A; display: flex; align-items: center; gap: 11px; min-height: 50px; padding: 8px 8px 8px 11px; border-radius: 12px; background: rgb(255 255 255 / 0.025); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); animation: rem-in 0.42s var(--spring-key) both; }
+.rem-row.due { background: color-mix(in srgb, var(--t) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 40%, transparent); }
+@keyframes rem-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+.rem-ico { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: rgb(255 255 255 / 0.04); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); color: var(--t); }
+.rem-ico svg { width: 15px; height: 15px; }
+.rem-tx { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.rem-tx b { font-size: 13px; font-weight: 600; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rem-tx small { font-size: 10px; line-height: 13px; color: var(--text-secondary); white-space: nowrap; }
+.rem-count { flex: none; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--t) 70%, white); }
+.rem-x { flex: none; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-tertiary); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.rem-x svg { width: 11px; height: 11px; }
+@media (hover: hover) { .rem-x:hover { background: rgb(255 255 255 / 0.1); color: var(--text-primary); } }
+.rem-x:focus-visible, .rem-btn:focus-visible, .rem-tab:focus-visible, .rem-break:focus-visible { outline: 2px solid var(--pal-accent); outline-offset: 1px; }
+.rem-foot { padding: 9px 12px 10px; border-top: 1px solid rgb(255 255 255 / 0.06); }
+.rem-break { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.rem-bi { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: rgb(255 255 255 / 0.05); color: #64D2FF; }
+.rem-bi svg { width: 15px; height: 15px; }
+.rem-bt { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.rem-bt b { font-size: 12.5px; font-weight: 600; }
+.rem-bt small { font-size: 10px; color: var(--text-secondary); }
+.rem-break[aria-checked="true"] .tgl-sw { background: #64D2FF; }
+.rem-break[aria-checked="true"] .tgl-sw i { transform: translateX(12px); }
+.rem-card {
+  position: absolute;
+  z-index: 6;
+  top: 18px;
+  right: 18px;
+  width: 232px;
+  padding: 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--pal-base) 40%, #26232d);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 22px 44px -10px rgb(0 0 0 / 0.75);
+  color: var(--text-primary);
+  animation: rem-card-in 0.5s var(--spring-key) both;
+}
+.rem-card[hidden], .rem-tab[hidden], .rem-dim[hidden] { display: none; }
+@keyframes rem-card-in { from { opacity: 0; transform: translateX(26px) scale(0.96); } }
+.rem-card-top { display: flex; align-items: center; gap: 10px; }
+.rem-card-ico { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: #fff; background: linear-gradient(#FFB84D, #FF9F0A); box-shadow: 0 2px 8px rgb(255 159 10 / 0.5); }
+.rem-card-ico svg { width: 16px; height: 16px; }
+.rem-card-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rem-card-tx b { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rem-card-tx small { font-size: 10.5px; color: var(--text-secondary); }
+.rem-card-act { display: flex; gap: 6px; margin-top: 11px; }
+.rem-btn { flex: 1; height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--pal-accent) 80%, transparent); color: var(--on-accent); font: 600 12px var(--sans); cursor: pointer; transition: transform 0.32s var(--spring-key); }
+.rem-btn.ghost { flex: none; background: rgb(255 255 255 / 0.1); color: var(--text-primary); }
+.rem-btn:active { transform: scale(0.96); }
+.rem-tab {
+  position: absolute;
+  z-index: 6;
+  right: 0;
+  top: 44%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px 9px 12px;
+  border: 0;
+  border-radius: 12px 0 0 12px;
+  background: color-mix(in srgb, var(--pal-base) 40%, #26232d);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 10px 24px -6px rgb(0 0 0 / 0.7);
+  color: var(--text-primary);
+  cursor: pointer;
+  animation: rem-tab-in 0.5s var(--spring-key) both;
+}
+.rem-tab svg { width: 14px; height: 14px; color: #FF9F0A; }
+.rem-tab b { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes rem-tab-in { from { transform: translateX(100%); } }
+.rem-dim { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; background: rgb(4 3 8 / 0.93); text-align: center; color: #fff; cursor: pointer; animation: rem-dim-in 0.6s ease both; }
+.rem-dim > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rem-dim b { font-size: 20px; font-weight: 700; }
+.rem-dim span { font-size: 54px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rem-dim small { font-size: 12px; color: rgb(255 255 255 / 0.62); }
+@keyframes rem-dim-in { from { opacity: 0; } }
+@keyframes rem-card-up { from { opacity: 0; transform: translateY(24px) scale(0.96); } }
+@media (max-width: 900px) {
+  .rem { min-height: 560px; align-items: flex-start; padding-top: 24px; }
+  .rem-card { top: auto; bottom: 14px; right: 50%; margin-right: -116px; animation-name: rem-card-up; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rem-row, .rem-card, .rem-tab, .rem-dim { animation: none; }
+}
+
 /* ─── browser picker ─── */
 
 .bpk { padding: 26px; }
