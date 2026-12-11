@@ -17,7 +17,17 @@
     
     
     
+    
     <item>
+      <title>Version 1.8.1</title>
+      <pubDate>Fri, 11 Dec 2026 20:38:38 +0300</pubDate>
+      <sparkle:version>84</sparkle:version>
+      <sparkle:shortVersionString>1.8.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul><li>Updates install themselves: when an update is ready, Hutch installs it the next time it sits idle and reopens by itself. Switched on for everyone; turn it off in Settings → General.</li><li>No more stuck &quot;Installing…&quot;: an update now finishes, or says what went wrong.</li><li>Reminders is a tool of its own, with its own row in Hutch&#x27;s menu. Each reminder picks a card, a full-screen break or a notification.</li><li>Stash shelves and their files come back after Hutch or your Mac restarts.</li></ul>]]></description>
+      <enclosure url="https://github.com/Coursion-Studio/hutch/releases/download/v1.8.1/Hutch-1.8.1.dmg" type="application/octet-stream" sparkle:edSignature="i6KCgtEfBrv1EZ2We9MGAS0oEcXG8iOaoM8Wlf0EIenadiVa6F9E89LRV47vSnYta/wo5jSX7ElFZOs0Vuv7Bw==" length="31586766" />
+    </item>
+<item>
       <title>Version 1.8.0</title>
       <pubDate>Sun, 06 Dec 2026 16:45:54 +0300</pubDate>
       <sparkle:version>83</sparkle:version>
