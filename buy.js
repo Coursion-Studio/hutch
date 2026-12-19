@@ -101,6 +101,8 @@ function openCreemCheckout() {
   }
   const url = new URL(link);
   url.searchParams.set('theme', 'dark');
+  const code = new URLSearchParams(window.location.search).get('discount_code');
+  if (item === 'licence' && code && /^[A-Z0-9]{3,32}$/.test(code)) url.searchParams.set('discount_code', code);
   window.location.assign(url.toString());
 }
 
