@@ -9,6 +9,7 @@
   <link rel="icon" type="image/png" href="img/favicon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="stylesheet" href="styles.css?v=d23c048adf" />
+  <link rel="stylesheet" href="promo.css" />
   <link rel="stylesheet" href="site.css?v=8bc684e233" />
   <link rel="stylesheet" href="home.css?v=bca6b7d5ee" />
   <link rel="preload" as="image" href="img/hutch-icon.webp" />
@@ -45,6 +46,7 @@
 <body class="home site">
   <a class="skip" href="#hotkey">Skip to the tour</a>
   <div class="bar js-bar">
+    <div class="promo-strip" role="region" aria-label="Welcome offer"><span><b>New to Hutch?</b> Your first 3 weeks come with 20% off<span class="promo-long"> &mdash; the price shows inside the app</span></span><span class="sep">&middot;</span><a href="https://polaris-backend-489776622782.europe-west1.run.app/dl/hutch" data-download>Download &rarr;</a></div>
     <div class="bar-in">
       <a class="bar-brand" href="#top"><img src="img/hutch-icon.webp" alt="" width="26" height="26" /><span>Hutch</span></a>
       <a class="bar-ver" href="https://github.com/Coursion-Studio/hutch/releases/latest" aria-label="What's new in Hutch 1.6">1.6</a>
@@ -609,6 +611,7 @@
               <span class="price-num">$29</span>
               <span class="price-once">once, not a subscription</span>
             </div>
+            <p class="promo-line">New here? <span data-promo-price>$23.20</span> in your first 3 weeks, inside Hutch.</p>
             <span class="price-rule" aria-hidden="true"></span>
             <ul class="price-list">
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Stash, Reaper and the power features of Pounce and Pulse</li>
@@ -663,5 +666,6 @@
       <div>© 2026 Coursion Studio · Made in SwiftUI</div>
     </footer>
   </div>
+  <script src="promo.js"></script>
 </body>
 </html>
