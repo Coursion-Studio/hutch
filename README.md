@@ -22,6 +22,7 @@ Requires **macOS 15 (Sequoia)** or later.
 | Window Manager   | Snap windows to halves, quarters, thirds — by click or global hotkey. Multi-display aware.    |
 | Stash            | Floating shelf for files mid-drag. Cursor-shake to summon, hotkey to summon, drag through.    |
 | Browser Picker   | Set Hutch as the default browser; route links by domain rule, app source, or a quick picker.  |
+| Reminders        | Once or repeating nudges with a live countdown: a card, a full-screen break or a notification. Free. |
 | Toggles          | One panel for the macOS switches that hide three menus deep — Dark Mode, Stage Manager, etc.  |
 
 Each tool is independently toggleable from Settings. None depend on each other.
