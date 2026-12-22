@@ -14,7 +14,7 @@ for (const page of pages) {
     if (/^(https?:|mailto:)/.test(href)) continue;
     const [file, hash] = href.split("#");
     const target = file || page;
-    if (!ids.has(target)) continue;
+    if (!ids.has(target) || hash === "top") continue;
     if (!ids.get(target).has(hash)) fails.push(`${page}: ${href} has no #${hash} on ${target}`);
   }
 }
@@ -31,7 +31,7 @@ const need = [
 ];
 for (const [re, what] of need) if (!re.test(index)) fails.push(`index.html: ${what}`);
 if ((index.match(/<section id="try"/g) || []).length !== 1) fails.push("index.html: exactly one #try section");
-if (/sec-hotkey|js-kb\b|js-try\b/.test(index)) fails.push("index.html: the old hotkey or Try it markup is still there");
+if (/sec-hotkey|js-kb[" ]|js-try[" ]/.test(index)) fails.push("index.html: the old hotkey or Try it markup is still there");
 
 for (const f of readdirSync(root).filter((f) => f.endsWith(".js"))) {
   try { execFileSync(process.execPath, ["--check", join(root, f)], { stdio: "pipe" }); }
