@@ -9,9 +9,9 @@
   <link rel="icon" type="image/png" href="img/favicon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="stylesheet" href="styles.css?v=d23c048adf" />
-  <link rel="stylesheet" href="promo.css" />
+  <link rel="stylesheet" href="promo.css?v=0951dd48a3" />
   <link rel="stylesheet" href="site.css?v=8bc684e233" />
-  <link rel="stylesheet" href="home.css?v=6f65418ac1" />
+  <link rel="stylesheet" href="home.css?v=e8ace1acd9" />
   <link rel="preload" as="image" href="img/hutch-icon.webp" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://hutch.coursion.studio/" />
@@ -35,8 +35,8 @@
   }
   </script>
   <script>document.documentElement.classList.add("js");window.__rv=setTimeout(function(){document.documentElement.classList.add("reveal-all")},4000);</script>
-  <script defer src="site.js?v=d35542de1b"></script>
-  <script defer src="home.js?v=d6a2c11a5e"></script>
+  <script defer src="site.js?v=a0972f9c36"></script>
+  <script defer src="home.js?v=654e22137a"></script>
   <script defer src="https://polaris-backend-489776622782.europe-west1.run.app/api/v1/analytics/t.js" data-site="hutch.coursion.studio"></script>
   <script>
     !function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister identify reset opt_in_capturing opt_out_capturing set_config debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
@@ -44,7 +44,7 @@
   </script>
 </head>
 <body class="home site">
-  <a class="skip" href="#hotkey">Skip to the tour</a>
+  <a class="skip" href="#try">Skip to the tour</a>
   <div class="bar js-bar">
     <div class="promo-strip" role="region" aria-label="Welcome offer"><span><b>New to Hutch?</b> Your first 3 weeks come with 20% off<span class="promo-long"> &mdash; the price shows inside the app</span></span><span class="sep">&middot;</span><a href="https://polaris-backend-489776622782.europe-west1.run.app/dl/hutch" data-download>Download &rarr;</a></div>
     <div class="bar-in">
@@ -124,70 +124,32 @@
 
   <main>
 
-    <section id="hotkey" class="sec sec-hotkey reveal" aria-labelledby="hotkey-title">
+    <section id="try" class="sec pk pk-a reveal" aria-labelledby="try-title">
+      <span id="hotkey" class="pk-anchor" aria-hidden="true"></span>
       <div class="glow" aria-hidden="true"></div>
       <div class="container">
-        <div class="kb-stage rise">
-          <div class="kb js-kb" aria-hidden="true"></div>
+        <div class="pk-stage rise js-pk">
+          <div class="pk-kbwrap" role="button" tabindex="0" aria-label="Open Pounce"><div class="kb" aria-hidden="true"></div></div>
+          <div class="pp pp-try pk-panel" data-mat="ledger" aria-hidden="true">
+            <div class="pp-field">
+              <svg class="pp-lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+              <button type="button" class="pp-scope" hidden tabindex="-1"><span class="pp-scope-ico" aria-hidden="true"></span><b></b><svg class="pp-scope-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+              <input type="text" role="combobox" aria-expanded="true" aria-controls="try-results" aria-autocomplete="list" aria-label="Try Pounce: type an app, a sum, a reminder, or : for scopes" placeholder="Search apps, toggles, files…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" tabindex="-1" />
+              <span class="pp-gear" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 2.5h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.7c.1.6.1 1.3 0 1.9l2 1.7-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.7a6 6 0 0 1 0-1.9l-2-1.7 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill-rule="evenodd"/></svg></span>
+            </div>
+            <div class="pp-results"><span class="pp-sel" aria-hidden="true"></span><ul id="try-results" role="listbox" aria-label="Results"></ul>
+              <div class="pp-empty"><b>No matches</b><span></span></div></div>
+            <div class="pp-foot"><span class="pp-hints"></span><span class="pp-badge"></span><span class="pp-help" aria-hidden="true">?</span><span class="pp-label">Pounce</span></div>
+            <div class="pp-cfoot"><span class="pp-cbar"><span class="pp-cbtn primary"><span>Open Application</span><kbd>↩</kbd></span><span class="pp-cbtn act">Actions<kbd>⌘</kbd><kbd>K</kbd></span></span></div>
+          </div>
+          <div class="pk-out" aria-hidden="true"><span class="pk-out-art"></span><span class="pk-out-tx"><b></b><small></small></span><span class="pk-out-count"></span><span class="pk-out-key"></span></div>
+          <div class="pk-nudge" aria-live="polite"></div>
+          <span class="pk-ring" aria-hidden="true"></span><svg class="pk-pointer" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8.2-6.3 1.4 3.6 7.1-2.6 1.3-3.6-7.1L5 18.6z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
         </div>
         <div class="sec-head center">
-          <h2 id="hotkey-title" class="rise" style="--d:.08s">Your launcher is one hotkey away</h2>
-          <p class="rise" style="--d:.14s">Press <span class="combo"><kbd>⌘</kbd><kbd>Space</kbd></span> anywhere to open Pounce. Rebind it to any combo you like.</p>
-          <p class="kb-pill rise js-kb-pill" style="--d:.2s" aria-live="polite">
-            <span class="dot" aria-hidden="true"></span>
-            <span class="kb-pill-text js-kb-text">Type on your keyboard. The keys light up with yours.</span>
-            <span class="kb-pill-keys js-kb-keys"><kbd>⌘</kbd><kbd>Space</kbd></span>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section id="try" class="sec sec-try reveal" aria-labelledby="try-title">
-      <div class="glow" aria-hidden="true"></div>
-      <div class="container">
-        <div class="pp pp-try rise js-try" data-mat="ledger">
-          <div class="pp-field">
-            <svg class="pp-lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
-            <button type="button" class="pp-scope js-try-scope" hidden><span class="pp-scope-ico" aria-hidden="true"></span><b></b><svg class="pp-scope-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-            <input class="js-try-input" type="text" role="combobox" aria-expanded="true" aria-controls="try-results" aria-autocomplete="list" aria-label="Try Pounce: type an app, a sum, a conversion, or : for scopes" placeholder="Search apps, toggles, files…" autocomplete="off" autocapitalize="off" spellcheck="false" />
-            <button type="button" class="pp-clear js-try-clear" aria-label="Clear the search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7" stroke="var(--pal-base)" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-            <span class="pp-gear" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 2.5h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.7c.1.6.1 1.3 0 1.9l2 1.7-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.7a6 6 0 0 1 0-1.9l-2-1.7 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill-rule="evenodd"/></svg></span>
-          </div>
-          <div class="pp-results">
-            <span class="pp-sel" aria-hidden="true"></span>
-            <ul id="try-results" class="js-try-results" role="listbox" aria-label="Results"></ul>
-            <div class="pp-empty"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3.5 11.7 8.3 16.5 10 11.7 11.7 10 16.5 8.3 11.7 3.5 10 8.3 8.3z"/><path d="M17.5 13.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8zM17 3l.6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6z"/></svg><b class="js-try-empty">No matches</b><span class="js-try-tip"></span></div>
-          </div>
-          <div class="pp-foot">
-            <span class="pp-hints"></span>
-            <span class="pp-tag js-try-lic" hidden>Licence</span>
-            <span class="pp-badge"></span>
-            <span class="pp-help" aria-hidden="true">?</span>
-            <span class="pp-label js-try-status">Pounce</span>
-          </div>
-          <div class="pp-cfoot">
-            <span class="pp-menu" aria-hidden="true"><i></i><i></i></span>
-            <span class="pp-cstatus js-try-status"></span>
-            <span class="pp-cbar"><span class="pp-cbtn primary"><span>Open Application</span><kbd>↩</kbd></span><span class="pp-cbtn act">Actions<kbd>⌘</kbd><kbd>K</kbd></span></span>
-          </div>
-        </div>
-        <div class="sec-head center">
-          <h2 id="try-title" class="rise" style="--d:.08s">Try it</h2>
-          <p class="rise" style="--d:.14s">Apps, files, sums, conversions, your clipboard, toggles and window snaps, all from one box. Pick an example or type your own.</p>
-          <div class="chips rise" style="--d:.2s" role="group" aria-label="Examples">
-            <button type="button" class="chip-q" data-q="saf" aria-label="Apps: saf">Apps</button>
-            <button type="button" class="chip-q" data-q="1280*0.15" aria-label="Maths: 1280*0.15">Maths</button>
-            <button type="button" class="chip-q" data-q="10 km to mi" aria-label="Convert: 10 km to mi">Convert</button>
-            <button type="button" class="chip-q" data-q="clip:" aria-label="Clipboard: clip:">Clipboard</button>
-            <button type="button" class="chip-q" data-q="file: invoice" aria-label="Files: file: invoice">Files</button>
-            <button type="button" class="chip-q" data-q="dark" aria-label="Toggles: dark">Toggles</button>
-            <button type="button" class="chip-q" data-q="left half" aria-label="Windows: left half">Windows</button>
-            <button type="button" class="chip-q" data-q="lock" aria-label="System: lock">System</button>
-            <button type="button" class="chip-q" data-q=":fire" aria-label="Emoji: :fire">Emoji</button>
-            <button type="button" class="chip-q" data-q="ai how do I undo a git commit" aria-label="AI: ai how do I undo a git commit">AI</button>
-            <button type="button" class="chip-q" data-q="kill chrome" aria-label="Processes: kill chrome">Processes</button>
-            <button type="button" class="chip-q" data-q=":" aria-label="Scopes: :">Scopes</button>
-          </div>
+          <h2 id="try-title" class="rise" style="--d:.08s">Your launcher is one hotkey away</h2>
+          <p class="pk-how rise" style="--d:.14s">On a Mac it's <span class="combo"><kbd>⌘</kbd><kbd>Space</kbd></span>. Here, <span class="pk-verb">press <kbd>/</kbd> or click the keys</span>.</p>
+          <div class="pk-try rise" style="--d:.2s" role="group" aria-label="Examples"><span class="pk-try-l" aria-hidden="true">Try</span><button type="button" class="chip-q" data-q="2+2*3">2+2*3</button><button type="button" class="chip-q" data-q="remind 10m tea">remind 10m tea</button><button type="button" class="chip-q" data-q=":" aria-label="Scopes: colon">:</button><button type="button" class="chip-q" data-q=":fire">:fire</button><button type="button" class="chip-q" data-q="file: invoice">file: invoice</button><button type="button" class="chip-q" data-q="saf" data-k="⌘↩" aria-label="saf, then Command Return">saf<kbd>⌘↩</kbd></button></div>
           <p class="sr-only js-try-count" aria-live="polite"></p>
         </div>
       </div>
@@ -711,6 +673,6 @@
       <div>© 2026 Coursion Studio · Made in SwiftUI</div>
     </footer>
   </div>
-  <script src="promo.js"></script>
+  <script src="promo.js?v=7bd8f4a2dd"></script>
 </body>
 </html>

@@ -53,7 +53,7 @@
     const list = $(".js-palette-results", back);
     const ITEMS = [
       { g: "Tools", mk: "○", t: "Pounce — the launcher", h: "Try it", go: "#try" },
-      { g: "Tools", mk: "⌘", t: "The launcher hotkey", h: "Section", go: "#hotkey" },
+      { g: "Tools", mk: "⌘", t: "The launcher hotkey", h: "Section", go: "#try" },
       { g: "Tools", mk: "▥", t: "Window Manager", h: "Try it", go: "#windows" },
       { g: "Tools", mk: "▧", t: "Stash — the file shelf", h: "Try it", go: "#stash" },
       { g: "Tools", mk: "◑", t: "Toggles", h: "Try it", go: "#toggles" },

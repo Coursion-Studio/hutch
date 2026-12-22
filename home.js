@@ -208,6 +208,8 @@
   });
 
   Object.assign(G, {
+    alarm: '<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.3 1.6M5 4.5 3 6.5M19 4.5l2 2"/>',
+    repeat: '<path d="M17 3.5 20 6.5l-3 3"/><path d="M4 11.5v-1a4 4 0 0 1 4-4h12M7 20.5 4 17.5l3-3"/><path d="M20 12.5v1a4 4 0 0 1-4 4H4"/>',
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5s1.1-6.1 3.5-8.5z"/>',
     box: '<path d="m12 3.5 8 4.2v8.6l-8 4.2-8-4.2V7.7z"/><path d="m4 7.7 8 4.3 8-4.3M12 12v8.5"/>',
     podium: '<path d="M5 7.5h14l-2 6H7z"/><path d="M12 13.5v6M8.5 19.5h7M12 4v3.5"/>',
@@ -231,7 +233,7 @@
 
   const KIND = {
     app: ["Application", "Launch"], toggle: ["Toggle", "Toggle"], action: ["Command", "Run"],
-    file: ["File", "Open"], web: ["Web Search", "Search"], calculator: ["Calculator", "Copy"]
+    file: ["File", "Open"], web: ["Web Search", "Search"], calculator: ["Calculator", "Copy"], reminder: ["Reminder", "Remind"]
   };
   const primaryHint = (r) => (!r ? "Open" : r.pk === "app" && r.app.running ? "Switch" : KIND[r.pk][1]);
 
@@ -529,6 +531,16 @@
         webRow(q)
       ];
     }
+    const rem = /^(?:remind(?:\s+me)?(?:\s+in)?\s+)(\d+)\s*([smh])\w*\s*(.*)$/.exec(lq) || /^every\s+(\d+)\s*([smh])\w*\s*(.*)$/.exec(lq);
+    if (rem || /^remind\b/.test(lq) || /^every\b/.test(lq)) {
+      const every = /^every/.test(lq);
+      if (!rem) return [{ id: "rem:hint", title: every ? "Every 30 min: stretch" : "Remind me in 45 min: stretch", sub: every ? "Type a gap and a name, like every 30m stretch" : "Type a time and a name, like remind 45m stretch", glyph: every ? "repeat" : "alarm", tint: "#FF9F0A", ret: "Remind", pk: "reminder", kind: "remind", cmd: "Create and edit" }];
+      const n = +rem[1], u = rem[2], label = rem[3].trim() || "Reminder";
+      const mins = u === "h" ? n * 60 : u === "m" ? n : Math.max(1, Math.round(n / 60));
+      const spoken = u === "h" ? (n === 1 ? "hour" : n + " hours") : u === "s" ? n + " sec" : n + " min";
+      const now = new Date(), at = now.getHours() * 60 + now.getMinutes() + mins, hh = String(Math.floor(at / 60) % 24).padStart(2, "0"), mm = String(at % 60).padStart(2, "0");
+      return [{ id: "rem:" + (every ? "e" : "o"), title: every ? `Every ${spoken}: ${label}` : `Remind me in ${spoken}: ${label}`, label, mins, sub: every ? `Repeats · first at ${hh}:${mm}` : `Once · fires at ${hh}:${mm}`, glyph: every ? "repeat" : "alarm", tint: "#FF9F0A", ret: "Remind", pk: "reminder", kind: "remind", cmd: "Create and edit" }];
+    }
     const kill = /^(?:kill|quit)(?:\s+(.*))?$/.exec(lq);
     if (kill && !/^kill port/.test(lq)) return rank((kill[1] || "").trim(), PROCS, (p) => [p[0].toLowerCase(), p[2]], R.proc, limit, false);
     const port = /^(?:kill\s+)?ports?(?:\s+(\d*))?$/.exec(lq);
@@ -553,85 +565,164 @@
     return rows.slice(0, limit);
   }
 
-  // ─── Try it ───
+  // ─── Pounce, rising from the keys ───
 
   (() => {
-    const panel = $(".js-try");
-    if (!panel) return;
-    const input = $(".js-try-input", panel);
-    const list = $(".js-try-results", panel);
+    const stage = $(".js-pk");
+    if (!stage) return;
+    const sec = stage.closest(".pk");
+    const kbwrap = $(".pk-kbwrap", stage);
+    const kb = $(".kb", stage);
+    const panel = $(".pk-panel", stage);
+    const input = $("input", panel);
+    const list = $("ul", panel);
     const box = $(".pp-results", panel);
-    const chip = $(".js-try-scope", panel);
-    const clear = $(".js-try-clear", panel);
-    const emptyTitle = $(".js-try-empty", panel);
-    const emptyTip = $(".js-try-tip", panel);
-    const statuses = $$(".js-try-status", panel);
-    const count = $(".js-try-count");
-    const lic = $(".js-try-lic", panel);
-    const chips = $$(".chip-q");
-    const LIMIT = 8;
-    const narrow = matchMedia("(max-width: 560px)");
-    const visibleRows = () => (narrow.matches ? 4 : 8);
+    const chip = $(".pp-scope", panel);
+    const out = $(".pk-out", stage);
+    const nudge = $(".pk-nudge", stage);
+    const pointer = $(".pk-pointer", stage);
+    const ring = $(".pk-ring", stage);
+    const count = $(".js-try-count", sec);
+    const chips = $$(".chip-q", sec);
+    const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+    function springAt(t, response = 0.45, damping = 0.85) {
+      if (t <= 0) return 0;
+      const w = (2 * Math.PI) / response, z = damping, wd = w * Math.sqrt(1 - z * z);
+      return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + ((z * w) / wd) * Math.sin(wd * t));
+    }
+    const params = new URLSearchParams(location.search);
+    const touch = params.has("touch") || matchMedia("(hover: none)").matches;
+    const reduced = () => still.matches;
+    const narrow = () => innerWidth <= 560;
+    if (touch) $(".pk-verb", sec).textContent = "tap the keys";
+    const HOT = ["commandL", "space"];
     const PLACEHOLDER = input.placeholder;
-    const TIPS = [
-      "Type a maths expression like 5 * 120. ↩ copies the result.",
-      "Type “left half” or “fullscreen” to snap the focused window.",
-      "Try “dark mode” to flip Dark Mode without leaving the keyboard.",
-      "⌘↩ on a running app quits it. ⌥↩ reveals it in Finder."
-    ];
-    const TOUR = ["10 km to mi", "clip:", "dark", ":fire", "kill chrome", "100 usd to eur"];
-    let rows = [], sel = 0, els = new Map(), scope = null, statusTimer = 0, countTimer = 0, auto = 0, touched = false, visible = false, tourAt = 0, tipAt = 0;
 
-    const metric = (name) => parseFloat(getComputedStyle(panel).getPropertyValue(name)) || 0;
-    const height = new Spring(0, 0.34, 0.86);
-    const sizer = { springs: [height], render() { box.style.height = height.x.toFixed(2) + "px"; } };
-    function fit(animate) {
-      const row = metric("--row"), gap = metric("--gap"), pad = metric("--pad-t") + metric("--pad-b");
-      const n = Math.min(rows.length, visibleRows());
-      const target = n ? pad + n * row + (n - 1) * gap : metric("--empty-h");
-      box.classList.toggle("scroll", rows.length > visibleRows());
-      if (!animate || still.matches || !box.style.height) { height.jump(target); sizer.render(); return; }
-      height.to(target);
-      run(sizer);
+    const K = (id, label, w = 1, sm = false) => ({ id, label, w, sm });
+    const letters = (s) => [...s].map((c) => K(c, c.toUpperCase()));
+    const ROWS = [
+      [K("`", "`"), ...letters("1234567890-="), K("delete", "⌫", 1.5, true)],
+      [K("tab", "⇥", 1.5, true), ...letters("qwertyuiop[]\\")],
+      [K("caps", "⇪", 1.75, true), ...letters("asdfghjkl;'"), K("return", "⏎", 1.75, true)],
+      [K("shiftL", "⇧", 2.25, true), ...letters("zxcvbnm,./"), K("shiftR", "⇧", 2.25, true)],
+      [K("fn", "fn", 1, true), K("controlL", "⌃"), K("optionL", "⌥"), K("commandL", "⌘", 1.25), K("space", "", 5), K("commandR", "⌘", 1.25), K("optionR", "⌥"), K("leftArrow", "←", 1, true), K("vertical", "", 1, true), K("rightArrow", "→", 1, true)]
+    ];
+    const caps = new Map();
+    ROWS.forEach((row) => {
+      const r = document.createElement("div");
+      r.className = "kb-row";
+      row.forEach((k) => {
+        const key = document.createElement("div");
+        key.className = "key";
+        key.style.setProperty("--w", k.w);
+        const cap = (id, label, sm) => {
+          const c = document.createElement("div");
+          c.className = "cap" + (sm ? " sm" : "");
+          c.innerHTML = "<span></span>";
+          c.firstChild.textContent = label;
+          caps.set(id, c);
+          return c;
+        };
+        if (k.id === "vertical") { key.classList.add("stack"); key.append(cap("upArrow", "↑", true), cap("downArrow", "↓", true)); }
+        else key.append(cap(k.id, k.label, k.sm));
+        r.appendChild(key);
+      });
+      kb.appendChild(r);
+    });
+
+    const SHIFTED = { "+": "=", "*": "8", ":": ";", "?": "/", "!": "1", "@": "2", "(": "9", ")": "0", "_": "-", '"': "'", "<": ",", ">": "." };
+    function idsForChar(ch) {
+      if (ch === " ") return ["space"];
+      const lc = ch.toLowerCase();
+      if (SHIFTED[ch]) return ["shiftL", SHIFTED[ch]];
+      if (/[a-z0-9`\-=[\]\\;',./]/.test(lc)) return ch !== lc ? ["shiftL", lc] : [lc];
+      return [];
+    }
+    const CODE = {
+      Backquote: "`", Minus: "-", Equal: "=", Backspace: "delete", Tab: "tab", BracketLeft: "[", BracketRight: "]", Backslash: "\\",
+      CapsLock: "caps", Semicolon: ";", Quote: "'", Enter: "return", NumpadEnter: "return", ShiftLeft: "shiftL", ShiftRight: "shiftR",
+      Comma: ",", Period: ".", Slash: "/", ControlLeft: "controlL", ControlRight: "controlL", AltLeft: "optionL", AltRight: "optionR",
+      MetaLeft: "commandL", MetaRight: "commandR", OSLeft: "commandL", OSRight: "commandR", Space: "space",
+      ArrowLeft: "leftArrow", ArrowRight: "rightArrow", ArrowUp: "upArrow", ArrowDown: "downArrow", IntlBackslash: "`"
+    };
+    const toId = (code) => CODE[code] || (/^Key[A-Z]$/.test(code) ? code[3].toLowerCase() : /^Digit\d$/.test(code) ? code[5] : null);
+
+    const t0 = performance.now();
+    const clock = () => (performance.now() - t0) / 1000;
+    const fresh = () => ({ open: false, pFrom: 0, tToggle: -99, scope: null, sel: 0, rows: [], down: new Map(), out: null, nudge: null, hFrom: 0, hTo: 0, hAt: -99, ptr: [], clickAt: [] });
+    let st = fresh();
+    let els = new Map();
+
+    function openP(now) {
+      const t = now - st.tToggle;
+      return st.open ? lerp(st.pFrom, 1, springAt(t)) : lerp(st.pFrom, 0, easeOut(t / 0.12));
+    }
+    function fadeP(now) {
+      const t = clamp((now - st.tToggle) / 0.2);
+      return st.open ? lerp(st.pFrom, 1, t) : lerp(st.pFrom, 0, t);
+    }
+    function setOpen(on, now) {
+      if (st.open === on) return;
+      st.pFrom = clamp(reduced() ? fadeP(now) : openP(now));
+      st.open = on;
+      st.tToggle = now;
+      sec.classList.toggle("is-open", on);
+      panel.setAttribute("aria-hidden", on ? "false" : "true");
+      input.tabIndex = on ? 0 : -1;
+      kbwrap.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) { st.sel = 0; render(now, true); }
+      else if (document.activeElement === input) {
+        if (touch) input.blur();
+        else { kbwrap.classList.add("quiet"); kbwrap.focus({ preventScroll: true }); }
+      }
+      wake();
     }
 
-    const full = () => (scope ? scope.prefix : "") + input.value;
+    const full = () => (st.scope ? st.scope.prefix : "") + input.value;
     const norm = (text) => { const sc = scopeOf(text); return sc ? sc.scope.prefix + sc.rest.replace(/^\s+/, "") : text; };
     function showScope() {
-      chip.hidden = !scope;
-      if (scope) {
-        $(".pp-scope-ico", chip).innerHTML = svg(scope.glyph);
-        $("b", chip).textContent = scope.name;
-        chip.setAttribute("aria-label", `Remove the ${scope.name} scope`);
+      chip.hidden = !st.scope;
+      if (st.scope) {
+        $(".pp-scope-ico", chip).innerHTML = svg(st.scope.glyph);
+        $("b", chip).textContent = st.scope.name;
+        chip.setAttribute("aria-label", `Remove the ${st.scope.name} scope`);
       }
-      input.placeholder = scope ? scope.placeholder : PLACEHOLDER;
-      clear.hidden = !scope && !input.value;
+      input.placeholder = st.scope ? st.scope.placeholder : PLACEHOLDER;
     }
     function setQuery(text) {
       const sc = scopeOf(text);
-      scope = sc ? sc.scope : null;
+      st.scope = sc ? sc.scope : null;
       input.value = sc ? sc.rest.replace(/^\s+/, "") : text;
       showScope();
     }
-    function absorb() {
-      if (scope) { showScope(); return; }
-      setQuery(input.value);
+    const metric = (n) => parseFloat(getComputedStyle(panel).getPropertyValue(n)) || 0;
+    const visibleRows = () => (narrow() ? 4 : 5);
+    function heightAt(now) {
+      if (reduced()) return st.hTo;
+      return lerp(st.hFrom, st.hTo, springAt(now - st.hAt, 0.34, 0.86));
     }
-
-    function render(animate = true) {
+    let countTimer = 0;
+    function render(now, fromZero) {
       const q = full();
-      rows = q.trim() || scope ? results(q, LIMIT) : RECENT.slice(0, 5);
-      sel = Math.min(sel, Math.max(0, rows.length - 1));
+      st.rows = q.trim() || st.scope ? results(q, 8) : RECENT.slice(0, 5);
+      st.sel = Math.min(st.sel, Math.max(0, st.rows.length - 1));
       const next = new Map();
-      rows.forEach((r) => {
+      st.rows.forEach((r) => {
         let li = els.get(r.id);
         if (li) fill(li, r);
         else {
           li = rowEl(r);
           li.id = "try-" + r.id.replace(/[^a-z0-9]/gi, "-");
-          li.addEventListener("mousedown", (e) => { e.preventDefault(); });
-          li.addEventListener("click", () => { interact(); sel = rows.findIndex((x) => x.id === li.dataset.rid); mark(); activate(); });
-          if (!still.matches) li.classList.add("enter");
+          li.addEventListener("mousedown", (e) => e.preventDefault());
+          li.addEventListener("click", () => {
+            interact();
+            if (!st.open) return;
+            st.sel = st.rows.findIndex((x) => x.id === li.dataset.rid);
+            mark();
+            activate(clock());
+          });
         }
         li.dataset.rid = r.id;
         next.set(r.id, li);
@@ -639,148 +730,418 @@
       });
       els.forEach((li, id) => { if (!next.has(id)) li.remove(); });
       els = next;
-      requestAnimationFrame(() => requestAnimationFrame(() => $$(".enter", list).forEach((li) => li.classList.remove("enter"))));
-      const empty = !rows.length;
-      if (empty && !box.classList.contains("empty")) {
-        emptyTitle.textContent = scope ? `No ${scope.name.toLowerCase()}` : "No matches";
-        emptyTip.textContent = TIPS[tipAt++ % TIPS.length];
-      }
-      box.classList.toggle("empty", empty);
-      if (lic) lic.hidden = !(scope && scope.paid);
-      chips.forEach((c) => c.classList.toggle("on", norm(c.dataset.q) === q));
+      box.classList.toggle("empty", !st.rows.length);
+      const row = metric("--row"), gap = metric("--gap"), pad = metric("--pad-t") + metric("--pad-b");
+      const n = Math.min(st.rows.length, visibleRows());
+      st.hFrom = fromZero ? 0 : heightAt(now);
+      st.hTo = n ? pad + n * row + (n - 1) * gap : metric("--empty-h");
+      st.hAt = now;
+      chips.forEach((c) => c.classList.toggle("on", st.open && norm(c.dataset.q) === q));
       clearTimeout(countTimer);
-      countTimer = setTimeout(() => { if (count) count.textContent = q.trim() ? `${rows.length} result${rows.length === 1 ? "" : "s"}` : ""; }, 400);
-      fit(animate);
+      if (touched) countTimer = setTimeout(() => { if (count) count.textContent = q.trim() ? `${st.rows.length} result${st.rows.length === 1 ? "" : "s"}` : ""; }, 400);
       mark();
+      wake();
     }
     function mark() {
-      box.style.setProperty("--sel", sel);
-      rows.forEach((r, n) => {
+      box.style.setProperty("--sel", st.sel);
+      st.rows.forEach((r, n) => {
         const li = els.get(r.id);
-        li.classList.toggle("sel", n === sel);
-        li.setAttribute("aria-selected", n === sel ? "true" : "false");
+        li.classList.toggle("sel", n === st.sel);
+        li.setAttribute("aria-selected", n === st.sel ? "true" : "false");
       });
-      const r = rows[sel];
-      paintFoot(panel, rows, r);
-      if (r) {
-        input.setAttribute("aria-activedescendant", els.get(r.id).id);
-        const step = metric("--row") + metric("--gap"), padT = metric("--pad-t"), padB = metric("--pad-b");
-        const top = padT + sel * step, bottom = top + metric("--row");
-        const view = height.target || box.clientHeight;
-        if (top - padT < box.scrollTop) box.scrollTop = top - padT;
-        else if (bottom + padB > box.scrollTop + view) box.scrollTop = bottom + padB - view;
-      } else input.removeAttribute("aria-activedescendant");
-      if (!rows.length) box.scrollTop = 0;
+      const r = st.rows[st.sel];
+      paintFoot(panel, st.rows, r);
+      if (r) input.setAttribute("aria-activedescendant", els.get(r.id).id);
+      else input.removeAttribute("aria-activedescendant");
+      const step = metric("--row") + metric("--gap");
+      box.scrollTop = Math.max(0, (st.sel - visibleRows() + 1) * step);
     }
-    function status(text) { statuses.forEach((s) => { s.textContent = text; }); }
-    function say(text) {
-      clearTimeout(statusTimer);
-      status(text);
-      panel.classList.add("flash");
-      statusTimer = setTimeout(() => { statusTimer = 0; status("Pounce"); panel.classList.remove("flash"); }, 2000);
+
+    function press(ids, now, hold = 0.12) { ids.forEach((id) => st.down.set(id, now + hold)); wake(); }
+    function typeChar(ch, now) {
+      setQuery(full() + ch);
+      st.sel = 0;
+      render(now);
+      press(idsForChar(ch), now);
     }
     function copy(text) {
-      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+      if (touched && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
     }
-    function activate() {
-      const r = rows[sel];
-      if (!r) return;
+
+    const appArt = (r) => `<span class="pp-art app" style="background:${r.app.bg};color:${r.app.fg}">${svg(r.app.glyph)}</span>`;
+    const remArt = (r) => `<span class="pp-art sym" style="--tint:#FF9F0A">${svg(r.glyph)}</span>`;
+    function outcome(r, cmd) {
+      if (cmd && r.kind === "app" && r.app.running) return [appArt(r), `${r.title} quits`, "⌘↩ quits a running app"];
+      if (cmd && r.kind === "remind") return [remArt(r), r.label || "Reminder", "Created · open to edit"];
       switch (r.kind) {
-        case "copy": copy(r.raw); say(`Copied ${r.raw}`); break;
-        case "toggle":
-          r.ref.on = !r.ref.on;
-          render();
-          say(`${r.title} ${r.ref.on ? "on" : "off"}`);
-          break;
-        case "scope":
-          scope = r.scope;
-          input.value = "";
-          sel = 0;
-          showScope();
-          render();
-          input.focus({ preventScroll: true });
-          break;
-        case "app": say(r.app.running ? `On your Mac, ${r.title} comes forward` : `On your Mac, ${r.title} opens`); break;
-        case "system": say(/…$/.test(r.title) ? "On your Mac, this asks first" : `On your Mac: ${r.title}`); break;
-        case "snap": say("Your last window snaps"); break;
-        case "clip": say("Pastes into your last app"); break;
-        case "file": say(`On your Mac, ${r.title} opens`); break;
-        case "win": say(`Switches to ${r.sub}`); break;
-        case "ai": say("Answers stream into a window"); break;
-        case "kill": say(`${r.title} quits gracefully`); break;
-        case "port": say("Sends SIGTERM to the listener"); break;
-        case "web": say("Hutch hands this to your browser"); break;
-        default: say("Runs on your Mac");
+        case "copy":
+          copy(r.raw);
+          return r.pk === "calculator" ? [`<span>${r.title}</span>`, `Copied ${r.raw}`, r.sub] : [`<span>${r.raw}</span>`, `Copied ${r.title.replace(/^\S+\s+/, "")}`, "Paste it anywhere"];
+        case "app": return [appArt(r), r.app.running ? `${r.title} comes forward` : `${r.title} opens`, "On your Mac"];
+        case "file": return [svg("doc"), `${r.title} opens`, "In Preview, on your Mac"];
+        case "remind": return [remArt(r), r.label || "Reminder", r.title.startsWith("Every") ? r.sub : "Once · Reminders"];
+        case "web": return [svg("globe"), "Opens in your browser", "Routed by Browser Picker"];
+        case "toggle": r.ref.on = !r.ref.on; return [svg(r.glyph), `${r.title} ${r.ref.on ? "on" : "off"}`, "On your Mac"];
+        case "system": return [svg(r.glyph), /…$/.test(r.title) ? `${r.title.slice(0, -1)} asks first` : r.title, "On your Mac"];
+        case "snap": return [svg(r.glyph), "Your last window snaps", "Window Manager"];
+        case "clip": return [svg("clip"), "Pastes into your last app", "Clipboard history"];
+        case "win": return [appArt(r), `Switches to ${r.sub}`, r.title];
+        case "ai": return [svg("sparkles"), "Answers stream into a window", "Uses your own API key"];
+        case "kill": return [appArt(r), `${r.title} quits gracefully`, "Force Quit is one more key"];
+        case "port": return [svg("port"), "Sends SIGTERM to the listener", r.sub];
       }
+      return [`<span class="pp-art sym" style="--tint:${r.tint || "var(--pal-accent)"}">${svg(r.glyph || "bolt")}</span>`, r.title, "Runs on your Mac"];
     }
-    function dropScope() {
-      scope = null;
-      input.value = "";
-      sel = 0;
-      showScope();
-      render();
+    function activate(now, cmd) {
+      const r = st.rows[st.sel];
+      if (!r) return;
+      press(cmd ? ["commandL", "return"] : ["return"], now, 0.16);
+      if (r.kind === "scope") { setQuery(r.scope.prefix); st.sel = 0; render(now); return; }
+      const o = outcome(r, cmd);
+      st.out = { kind: r.kind === "remind" && !cmd ? "remind" : "plain", mins: r.mins || 10, t: now };
+      $(".pk-out-art", out).innerHTML = o[0];
+      $(".pk-out-tx b", out).textContent = o[1];
+      $(".pk-out-tx small", out).textContent = o[2];
+      $(".pk-out-key", out).innerHTML = st.out.kind === "remind" ? "" : cmd ? "<kbd>⌘</kbd><kbd>↩</kbd>" : "<kbd>↩</kbd>";
+      if (count && touched) count.textContent = o[1];
+      setOpen(false, now);
     }
+    function escape(now) {
+      press(["esc"], now);
+      if (st.scope) { setQuery(""); st.sel = 0; render(now); return; }
+      setOpen(false, now);
+    }
+    function moveSel(d, now) {
+      if (!st.rows.length) return;
+      st.sel = (st.sel + d + st.rows.length) % st.rows.length;
+      mark();
+      press([d > 0 ? "downArrow" : "upArrow"], now);
+    }
+    function openFresh(now, seed) {
+      if (!st.out || st.out.kind !== "remind" || !touched) st.out = null;
+      setQuery(seed || "");
+      st.sel = 0;
+      if (st.open) render(now);
+      else setOpen(true, now);
+    }
+    function showNudge(html, now) { st.nudge = { t: now }; nudge.innerHTML = html; wake(); }
 
-    function stopAuto() { clearTimeout(auto); auto = 0; }
-    function interact() { touched = true; stopAuto(); }
-    function typeIn(text, done) {
-      stopAuto();
-      if (still.matches) { setQuery(text); sel = 0; render(); if (done) done(); return; }
-      setQuery("");
-      sel = 0;
-      let n = 0;
-      const step = () => {
-        setQuery(text.slice(0, ++n));
-        render();
-        if (n < text.length) auto = setTimeout(step, 55 + Math.random() * 55);
-        else { auto = 0; if (done) done(); }
-      };
-      auto = setTimeout(step, 140);
+    let space = null, pFace = -1;
+    function measure() {
+      const prev = [kbwrap.style.transform, panel.style.transform, stage.style.transform];
+      kbwrap.style.transform = "none"; panel.style.transform = "none";
+      const sr = stage.getBoundingClientRect();
+      const c = caps.get("space").getBoundingClientRect();
+      const f = $(".pp-field", panel).getBoundingClientRect();
+      space = { x: c.left + c.width / 2 - sr.left, y: c.top + c.height / 2 - sr.top, fy: f.top + f.height / 2 - sr.top };
+      kbwrap.style.transform = prev[0]; panel.style.transform = prev[1];
     }
-    function tour() {
-      if (touched || !visible || still.matches) return;
-      typeIn(TOUR[tourAt++ % TOUR.length], () => {
-        if (!touched) auto = setTimeout(tour, 2300);
+    addEventListener("resize", () => { space = null; pFace = -1; wake(); });
+
+    function paint(now) {
+      if (!space) measure();
+      const rm = reduced();
+      const p = rm ? (st.open ? 1 : 0) : openP(now);
+      const fp = rm ? fadeP(now) : clamp(p);
+      caps.forEach((c, id) => {
+        const on = (st.down.get(id) || -1) > now;
+        c.classList.toggle("on", on);
+        c.classList.toggle("hot", !on && HOT.includes(id) && !st.open);
       });
+      kb.classList.toggle("open", st.open);
+      if (p !== pFace) {
+        pFace = p;
+        kbwrap.style.transform = `translateY(${p * (narrow() ? 46 : 64)}px) scale(${1 - p * 0.1})`;
+        kb.style.transform = `rotateX(${24 + p * 16}deg) translateX(-50%)`;
+        panel.style.transform = `translateY(${(1 - p) * (space.y - space.fy)}px) scale(${0.34 + 0.66 * p}, ${0.2 + 0.8 * p})`;
+      }
+      kbwrap.style.opacity = String(1 - fp * 0.38);
+      panel.style.opacity = String(clamp(fp * 2.2));
+      box.style.height = heightAt(now).toFixed(1) + "px";
+
+      if (st.out) {
+        const t = now - st.out.t;
+        const life = st.out.kind === "remind" ? Infinity : 2.6;
+        const inS = rm ? clamp(t / 0.2) : springAt(t - 0.08);
+        const outF = clamp((t - life) / 0.35);
+        out.style.opacity = st.open ? "0" : String(clamp(inS * 1.4) * (1 - outF));
+        out.style.transform = `translateX(-50%) translateY(${rm ? 0 : (1 - inS) * 26 - outF * 8}px) scale(${rm ? 1 : 0.94 + 0.06 * inS})`;
+        const cnt = $(".pk-out-count", out);
+        if (st.out.kind === "remind") {
+          const left = Math.max(0, st.out.mins * 60 - Math.floor(t));
+          const txt = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+          if (cnt.textContent !== txt) cnt.textContent = txt;
+        } else if (cnt.textContent) cnt.textContent = "";
+        if (outF >= 1) st.out = null;
+      } else out.style.opacity = "0";
+
+      if (st.nudge) {
+        const t = now - st.nudge.t;
+        nudge.style.opacity = String(clamp(t / 0.18) * (1 - clamp((t - 3.2) / 0.3)));
+        nudge.style.transform = `translateX(-50%) translateY(${rm ? 0 : (1 - easeOut(t / 0.3)) * 8}px)`;
+        if (t > 3.6) st.nudge = null;
+      } else nudge.style.opacity = "0";
+      paintPointer(now);
+    }
+    function paintPointer(now) {
+      const path = st.ptr;
+      if (!path.length || now < path[0].t || now > path[path.length - 1].t + 0.4) { pointer.style.opacity = "0"; ring.style.opacity = "0"; return; }
+      let i = path.findIndex((k) => k.t > now);
+      if (i === -1) i = path.length - 1;
+      const a = path[Math.max(0, i - 1)], b = path[i];
+      const u = b.t === a.t ? 1 : easeOut((now - a.t) / (b.t - a.t));
+      pointer.style.opacity = String(clamp((now - path[0].t) / 0.2) * (1 - clamp((now - path[path.length - 1].t) / 0.4)));
+      pointer.style.transform = `translate(${lerp(a.x, b.x, u)}px, ${lerp(a.y, b.y, u)}px)`;
+      const c = st.clickAt.find((k) => now >= k.t && now - k.t < 0.5);
+      if (c) {
+        const t = (now - c.t) / 0.5;
+        ring.style.opacity = String(1 - t);
+        ring.style.transform = `translate(${c.x}px, ${c.y}px) scale(${0.4 + t})`;
+      } else ring.style.opacity = "0";
+    }
+    function busy(now) {
+      if (now - st.tToggle < 1.4 || now - st.hAt < 1.2) return true;
+      if (st.nudge || (st.out && st.out.kind !== "remind")) return true;
+      if (st.ptr.length && now < st.ptr[st.ptr.length - 1].t + 0.5) return true;
+      for (const v of st.down.values()) if (v > now - 0.05) return true;
+      return false;
     }
 
-    input.addEventListener("input", () => { interact(); sel = 0; absorb(); render(); });
-    input.addEventListener("focus", interact);
-    panel.addEventListener("pointerdown", interact);
-    chip.addEventListener("click", () => { interact(); dropScope(); input.focus({ preventScroll: true }); });
-    clear.addEventListener("click", () => { interact(); dropScope(); input.focus({ preventScroll: true }); });
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-        e.preventDefault();
-        if (!rows.length) return;
-        sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length;
-        mark();
-      } else if (e.key === "Enter") { e.preventDefault(); activate(); }
-      else if (e.key === "Escape") {
-        e.preventDefault();
-        if (scope && input.value) { input.value = ""; sel = 0; showScope(); render(); }
-        else dropScope();
-      } else if (e.key === "Backspace" && !input.value && scope) { e.preventDefault(); dropScope(); }
+    let visible = false, rafOn = false, slow = 0;
+    const tick = () => {
+      rafOn = false;
+      if (!visible || document.hidden) return;
+      const now = clock();
+      paint(now);
+      if (busy(now)) { rafOn = true; requestAnimationFrame(tick); }
+      else if (st.out && st.out.kind === "remind") { clearTimeout(slow); slow = setTimeout(wake, 250); }
+    };
+    function wake() { if (!rafOn && visible && !document.hidden) { rafOn = true; requestAnimationFrame(tick); } }
+
+    const A = { timer: 0, events: [], i: 0, elapsed: 0, since: 0, running: false, started: false, idle: 0 };
+    let touched = false;
+    function autoScript() {
+      const ev = [];
+      const at = (t, fn) => ev.push({ t, fn });
+      const type = (t0, text, cps = 11) => {
+        let t = t0;
+        [...text].forEach((ch, i) => { at(t, (n) => typeChar(ch, n)); t += 1 / cps + ((i * 37) % 5) * 0.012; });
+        return t;
+      };
+      const slash = (t) => at(t, (n) => { press(["/"], n, 0.2); openFresh(n); });
+      at(0.3, (n) => {
+        measure();
+        const k = { x: space.x - 6, y: space.y - 4 };
+        st.ptr = [{ t: n, x: space.x + 160, y: space.y + 150 }, { t: n + 0.7, x: k.x, y: k.y }, { t: n + 1.3, x: k.x + 6, y: k.y + 4 }, { t: n + 2.1, x: space.x + 260, y: space.y + 170 }];
+        st.clickAt = [{ t: n + 0.75, x: k.x + 4, y: k.y + 6 }];
+        wake();
+      });
+      at(1.05, (n) => { press(HOT, n, 0.18); openFresh(n); });
+      let t = type(1.9, "2+2*3", 9);
+      at(t + 0.7, (n) => activate(n));
+      at(t + 1.8, (n) => showNudge(touch ? "Tap the keys to open it here" : 'Press <kbd>/</kbd> to open it here', n));
+      t += 2.0;
+      slash(t);
+      t = type(t + 0.4, "remind 10m tea", 13);
+      at(t + 0.6, (n) => activate(n));
+      t += 2.6;
+      slash(t);
+      t = type(t + 0.4, ":", 10);
+      at(t + 0.6, (n) => moveSel(1, n));
+      at(t + 1.0, (n) => moveSel(1, n));
+      at(t + 1.8, (n) => escape(n));
+      t += 2.6;
+      slash(t);
+      t = type(t + 0.4, ":fire", 11);
+      at(t + 0.8, (n) => activate(n));
+      t += 2.6;
+      slash(t);
+      t = type(t + 0.4, "file: invoice", 13);
+      at(t + 0.9, (n) => escape(n));
+      at(t + 1.5, (n) => escape(n));
+      t += 2.3;
+      slash(t);
+      t = type(t + 0.4, "saf", 10);
+      at(t + 0.7, (n) => activate(n, true));
+      at(t + 3.2, () => {});
+      return ev.sort((a, b) => a.t - b.t);
+    }
+    function autoPump() {
+      if (!A.running) return;
+      if (A.i >= A.events.length) { A.events = autoScript(); A.i = 0; A.elapsed = 0; }
+      const e = A.events[A.i];
+      A.since = performance.now();
+      A.timer = setTimeout(() => {
+        A.elapsed = e.t;
+        A.i++;
+        if (!touched) e.fn(clock());
+        autoPump();
+      }, Math.max(0, (e.t - A.elapsed) * 1000));
+    }
+    function autoResume() {
+      if (touched || reduced() || A.running || !visible || document.hidden) return;
+      if (!A.started) {
+        clearTimeout(A.idle);
+        A.idle = setTimeout(() => {
+          if (touched || reduced() || !visible || document.hidden || A.running) return;
+          A.started = true;
+          A.running = true;
+          A.events = autoScript();
+          A.i = 0; A.elapsed = 0;
+          autoPump();
+        }, 2500);
+        return;
+      }
+      A.running = true;
+      autoPump();
+    }
+    function autoPause() {
+      clearTimeout(A.idle);
+      if (!A.running) return;
+      clearTimeout(A.timer);
+      if (A.i < A.events.length) A.elapsed = Math.min(A.events[A.i].t, A.elapsed + (performance.now() - A.since) / 1000);
+      A.running = false;
+    }
+    function interact() {
+      if (touched) return;
+      touched = true;
+      autoPause();
+      if (!A.started) return;
+      const n = clock();
+      st.ptr = []; st.clickAt = []; st.nudge = null; st.out = null;
+      st.down.forEach((v, k) => st.down.set(k, n));
+      if (st.open) setOpen(false, n);
+      setQuery("");
+      render(n);
+    }
+
+    function focusInput() {
+      input.tabIndex = 0;
+      input.focus({ preventScroll: true });
+      if (touch) keepInView();
+    }
+    function keepInView() {
+      const fit = () => {
+        if (!st.open) return;
+        const vv = window.visualViewport;
+        const bar = $(".js-bar");
+        const inset = (bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0) + 10;
+        const top = panel.getBoundingClientRect().top - (vv ? vv.offsetTop : 0);
+        const room = vv ? vv.height : innerHeight;
+        if (top < inset || top > inset + room * 0.15) scrollBy({ top: top - inset, behavior: reduced() ? "auto" : "smooth" });
+      };
+      setTimeout(fit, 320);
+    }
+    if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (touch && st.open && document.activeElement === input) keepInView(); });
+
+    function userOpen(seed) {
+      interact();
+      const n = clock();
+      if (st.open && !seed) { focusInput(); return; }
+      press(HOT, n, 0.18);
+      openFresh(n, seed);
+      focusInput();
+    }
+    kbwrap.addEventListener("click", () => userOpen());
+    kbwrap.addEventListener("blur", () => kbwrap.classList.remove("quiet"));
+    kbwrap.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      e.stopPropagation();
+      userOpen();
     });
+    sec.addEventListener("click", (e) => {
+      interact();
+      if (st.open && stage.contains(e.target) && !panel.contains(e.target) && !kb.contains(e.target)) setOpen(false, clock());
+    });
+    chip.addEventListener("click", () => { interact(); setQuery(""); st.sel = 0; render(clock()); input.focus({ preventScroll: true }); });
+    let typer = 0;
     chips.forEach((b) => b.addEventListener("click", () => {
       interact();
-      typeIn(b.dataset.q, () => input.focus({ preventScroll: true }));
+      clearTimeout(typer);
+      const n = clock();
+      if (!st.open) { press(HOT, n, 0.18); openFresh(n); }
+      else { setQuery(""); st.sel = 0; render(n); }
+      focusInput();
+      const text = b.dataset.q;
+      if (reduced()) {
+        setQuery(text); st.sel = 0; render(clock());
+        if (b.dataset.k) activate(clock(), true);
+        return;
+      }
+      let i = 0;
+      const step = () => {
+        if (!st.open) return;
+        if (i < text.length) { typeChar(text[i++], clock()); typer = setTimeout(step, 55 + (i % 3) * 25); }
+        else if (b.dataset.k) typer = setTimeout(() => { if (st.open) activate(clock(), true); }, 500);
+      };
+      typer = setTimeout(step, 260);
     }));
-    document.addEventListener("pp:look", () => fit(false));
-    narrow.addEventListener("change", () => { fit(false); mark(); });
 
-    const preset = new URLSearchParams(location.search).get("q");
-    if (preset !== null) { touched = true; setQuery(preset); }
-    render(false);
-    watch(panel, () => {
-      visible = true;
-      if (touched) return;
-      if (still.matches) { if (!full()) { setQuery("saf"); render(); } return; }
-      if (!auto) auto = setTimeout(tour, 450);
-    }, () => {
-      visible = false;
-      if (!touched) stopAuto();
-    }, 0.6);
+    const othersOpen = () => {
+      const pal = $(".js-palette");
+      const sheet = $(".js-bar-sheet");
+      return (pal && !pal.hidden) || (sheet && !sheet.hidden);
+    };
+    const NUDGE = 'That <span class="combo"><kbd>⌘</kbd><kbd>Space</kbd></span> went to your Mac. Here, press <kbd>/</kbd>';
+    let metaAt = -9;
+    addEventListener("keydown", (e) => {
+      if (!visible || othersOpen()) return;
+      const inOurs = e.target === input;
+      if (!inOurs && (typing(e.target) || (e.target.closest && e.target.closest("button, a, [role=radio], [role=button], summary") && !kbwrap.contains(e.target) && (e.key === "Enter" || e.key === " ")))) return;
+      clearTimeout(typer);
+      interact();
+      const n = clock();
+      const id = toId(e.code);
+      if (id === "commandL" || id === "commandR") metaAt = n;
+      if (id) { st.down.set(id, 1e9); wake(); }
+      if (!st.open) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === "/") { e.preventDefault(); e.stopImmediatePropagation(); userOpen(); return; }
+        if (e.key.length === 1 && /\S/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); userOpen(e.key); return; }
+        return;
+      }
+      if (!inOurs) {
+        if (e.key === "/" ) { e.preventDefault(); e.stopImmediatePropagation(); focusInput(); return; }
+        if (e.key.length === 1 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); e.stopImmediatePropagation(); focusInput(); typeChar(e.key, n); return; }
+      }
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); escape(n); }
+      else if (e.key === "Enter") { if (inOurs || !e.target.closest("button, a")) { e.preventDefault(); e.stopImmediatePropagation(); activate(n, e.metaKey); } }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); moveSel(e.key === "ArrowDown" ? 1 : -1, n); }
+      else if (e.key === "Backspace" && inOurs && !input.value && st.scope) { e.preventDefault(); setQuery(""); st.sel = 0; render(n); }
+    }, true);
+    addEventListener("keyup", (e) => {
+      const id = toId(e.code);
+      const n = clock();
+      if (id) st.down.set(id, n + 0.05);
+      if (id === "commandL" || id === "commandR") st.down.forEach((v, k) => { if (v > 1e8) st.down.set(k, n); });
+      wake();
+    });
+    addEventListener("blur", () => {
+      const n = clock();
+      st.down.forEach((v, k) => st.down.set(k, Math.min(v, n)));
+      if (visible && n - metaAt < 0.8) showNudge(NUDGE, n);
+      wake();
+    });
+    input.addEventListener("input", (e) => {
+      interact();
+      const n = clock();
+      if (st.scope) showScope(); else setQuery(input.value);
+      st.sel = 0;
+      render(n);
+      if (e.data) press(idsForChar(e.data.slice(-1)), n, 0.16);
+      else if (e.inputType && e.inputType.startsWith("delete")) press(["delete"], n, 0.14);
+    });
+    input.addEventListener("focus", interact);
+    document.addEventListener("pp:look", () => { space = null; wake(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) autoPause(); else { autoResume(); wake(); } });
+    still.addEventListener("change", () => { if (reduced()) autoPause(); pFace = -1; wake(); });
+
+    const preset = params.get("q");
+    if (preset !== null) { touched = true; openFresh(0, preset); }
+    else if (reduced()) { setQuery("2+2*3"); setOpen(true, -99); }
+    else render(0, true);
+    watch(sec, () => { visible = true; pFace = -1; wake(); autoResume(); }, () => { visible = false; autoPause(); }, 0.4);
   })();
 
   // ─── Make it yours ───
@@ -880,116 +1241,6 @@
       crossfade(() => { look.mat = b.dataset.style; applyLook(); });
       describe();
     });
-  })();
-
-  // ─── keyboard ───
-
-  (() => {
-    const kb = $(".js-kb");
-    if (!kb) return;
-    const pill = $(".js-kb-pill");
-    const text = $(".js-kb-text");
-    const keysEl = $(".js-kb-keys");
-    const K = (id, label, w = 1, sm = false) => ({ id, label, w, sm });
-    const letters = (s) => [...s].map((c) => K(c, c.toUpperCase()));
-    const ROWS = [
-      [K("`", "`"), ...letters("1234567890-="), K("delete", "⌫", 1.5, true)],
-      [K("tab", "⇥", 1.5, true), ...letters("qwertyuiop[]\\")],
-      [K("caps", "⇪", 1.75, true), ...letters("asdfghjkl;'"), K("return", "⏎", 1.75, true)],
-      [K("shiftL", "⇧", 2.25, true), ...letters("zxcvbnm,./"), K("shiftR", "⇧", 2.25, true)],
-      [K("fn", "fn", 1, true), K("controlL", "⌃"), K("optionL", "⌥"), K("commandL", "⌘", 1.25), K("space", "", 5), K("commandR", "⌘", 1.25), K("optionR", "⌥"), K("leftArrow", "←", 1, true), K("vertical", "", 1, true), K("rightArrow", "→", 1, true)]
-    ];
-    const caps = new Map();
-    ROWS.forEach((row) => {
-      const r = document.createElement("div");
-      r.className = "kb-row";
-      row.forEach((k) => {
-        const key = document.createElement("div");
-        key.className = "key";
-        key.style.setProperty("--w", k.w);
-        const cap = (id, label, sm) => {
-          const c = document.createElement("div");
-          c.className = "cap" + (sm ? " sm" : "");
-          c.innerHTML = "<span></span>";
-          c.firstChild.textContent = label;
-          caps.set(id, c);
-          return c;
-        };
-        if (k.id === "vertical") {
-          key.classList.add("stack");
-          key.append(cap("upArrow", "↑", true), cap("downArrow", "↓", true));
-        } else key.append(cap(k.id, k.label, k.sm));
-        r.appendChild(key);
-      });
-      kb.appendChild(r);
-    });
-
-    const CODE = {
-      Backquote: "`", Minus: "-", Equal: "=", Backspace: "delete", Tab: "tab", BracketLeft: "[", BracketRight: "]", Backslash: "\\",
-      CapsLock: "caps", Semicolon: ";", Quote: "'", Enter: "return", NumpadEnter: "return", ShiftLeft: "shiftL", ShiftRight: "shiftR",
-      Comma: ",", Period: ".", Slash: "/", ControlLeft: "controlL", ControlRight: "controlL", AltLeft: "optionL", AltRight: "optionR",
-      MetaLeft: "commandL", MetaRight: "commandR", OSLeft: "commandL", OSRight: "commandR", Space: "space",
-      ArrowLeft: "leftArrow", ArrowRight: "rightArrow", ArrowUp: "upArrow", ArrowDown: "downArrow", IntlBackslash: "`"
-    };
-    const toId = (code) => CODE[code] || (/^Key[A-Z]$/.test(code) ? code[3].toLowerCase() : /^Digit\d$/.test(code) ? code[5] : null);
-    const MOD = { controlL: "⌃", optionL: "⌥", optionR: "⌥", shiftL: "⇧", shiftR: "⇧", commandL: "⌘", commandR: "⌘" };
-    const ORDER = ["⌃", "⌥", "⇧", "⌘"];
-    const NAME = { space: "Space", return: "⏎", delete: "⌫", tab: "⇥", caps: "⇪", leftArrow: "←", rightArrow: "→", upArrow: "↑", downArrow: "↓" };
-    const IDLE = ["commandL", "space", "commandR"];
-
-    const down = new Set();
-    let active = false, idleTimer = 0, recent = [];
-
-    function light(ids) { caps.forEach((c, id) => c.classList.toggle("on", ids.includes(id))); }
-    function showKeys(ids) {
-      const mods = [...new Set(ids.filter((id) => MOD[id]).map((id) => MOD[id]))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
-      const rest = ids.filter((id) => !MOD[id]).map((id) => NAME[id] || id.toUpperCase());
-      keysEl.innerHTML = "";
-      [...mods, ...rest].forEach((t) => { const k = document.createElement("kbd"); k.textContent = t; keysEl.appendChild(k); });
-    }
-    function idle() {
-      kb.classList.remove("live");
-      pill.classList.remove("live");
-      text.textContent = "Type on your keyboard. The keys light up with yours.";
-      light(IDLE);
-      showKeys(IDLE.slice(0, 2));
-    }
-    function update() {
-      const ids = [...down];
-      light(ids);
-      kb.classList.add("live");
-      pill.classList.add("live");
-      if (ids.length) { recent = ids; text.textContent = "Listening…"; }
-      showKeys(ids.length ? ids : recent);
-      clearTimeout(idleTimer);
-      if (!ids.length) {
-        text.textContent = "You pressed";
-        idleTimer = setTimeout(idle, 2200);
-      }
-    }
-    addEventListener("keydown", (e) => {
-      if (!active || typing(e.target) || !$(".js-palette").hidden) return;
-      const id = toId(e.code);
-      if (!id) return;
-      if (id === "caps") { down.add(id); update(); setTimeout(() => { down.delete(id); update(); }, 180); return; }
-      down.add(id);
-      update();
-    });
-    addEventListener("keyup", (e) => {
-      const id = toId(e.code);
-      if (!id || !down.size) return;
-      down.delete(id);
-      if (id === "commandL" || id === "commandR") [...down].forEach((d) => { if (!MOD[d]) down.delete(d); });
-      update();
-    });
-    addEventListener("blur", () => { if (down.size) { down.clear(); update(); } });
-    if (matchMedia("(hover: none)").matches) {
-      light(IDLE);
-      text.textContent = "On a Mac, these keys light up as you type.";
-      return;
-    }
-    watch(kb, () => { active = true; }, () => { active = false; down.clear(); idle(); clearTimeout(idleTimer); }, 0.3);
-    idle();
   })();
 
   // ─── windows ───
