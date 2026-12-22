@@ -1844,16 +1844,18 @@ button.sw { cursor: pointer; }
 }
 .pk-kbwrap {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   top: var(--kb-top);
-  width: 0;
+  width: fit-content;
+  margin: 0 auto;
   transform-origin: 50% 100%;
   perspective: 1500px;
-  perspective-origin: 0 40%;
+  perspective-origin: 50% 40%;
   will-change: transform, opacity;
   outline: none;
 }
-.pk-kbwrap .kb { cursor: pointer; transform: rotateX(24deg) translateX(-50%); transform-origin: 50% 100%; }
+.pk-kbwrap .kb { cursor: pointer; transform: rotateX(24deg); transform-origin: 50% 100%; }
 .pk .pk-kbwrap:focus-visible { outline: none; }
 .pk-kbwrap:focus-visible:not(.quiet) .kb { outline: 2px solid var(--pal-accent); outline-offset: 4px; }
 .pk .kb .cap.hot::before, .pk .kb .cap.hot::after { opacity: 0.55; }

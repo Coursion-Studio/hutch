@@ -764,18 +764,18 @@
       render(now);
       press(idsForChar(ch), now);
     }
-    function copy(text) {
-      if (touched && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    function copy(text, real) {
+      if (real && touched && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
     }
 
     const appArt = (r) => `<span class="pp-art app" style="background:${r.app.bg};color:${r.app.fg}">${svg(r.app.glyph)}</span>`;
     const remArt = (r) => `<span class="pp-art sym" style="--tint:#FF9F0A">${svg(r.glyph)}</span>`;
-    function outcome(r, cmd) {
+    function outcome(r, cmd, real) {
       if (cmd && r.kind === "app" && r.app.running) return [appArt(r), `${r.title} quits`, "⌘↩ quits a running app"];
       if (cmd && r.kind === "remind") return [remArt(r), r.label || "Reminder", "Created · open to edit"];
       switch (r.kind) {
         case "copy":
-          copy(r.raw);
+          copy(r.raw, real);
           return r.pk === "calculator" ? [`<span>${r.title}</span>`, `Copied ${r.raw}`, r.sub] : [`<span>${r.raw}</span>`, `Copied ${r.title.replace(/^\S+\s+/, "")}`, "Paste it anywhere"];
         case "app": return [appArt(r), r.app.running ? `${r.title} comes forward` : `${r.title} opens`, "On your Mac"];
         case "file": return [svg("doc"), `${r.title} opens`, "In Preview, on your Mac"];
@@ -792,12 +792,12 @@
       }
       return [`<span class="pp-art sym" style="--tint:${r.tint || "var(--pal-accent)"}">${svg(r.glyph || "bolt")}</span>`, r.title, "Runs on your Mac"];
     }
-    function activate(now, cmd) {
+    function activate(now, cmd, real) {
       const r = st.rows[st.sel];
       if (!r) return;
       press(cmd ? ["commandL", "return"] : ["return"], now, 0.16);
       if (r.kind === "scope") { setQuery(r.scope.prefix); st.sel = 0; render(now); return; }
-      const o = outcome(r, cmd);
+      const o = outcome(r, cmd, real);
       st.out = { kind: r.kind === "remind" && !cmd ? "remind" : "plain", mins: r.mins || 10, t: now };
       $(".pk-out-art", out).innerHTML = o[0];
       $(".pk-out-tx b", out).textContent = o[1];
@@ -851,8 +851,9 @@
       kb.classList.toggle("open", st.open);
       if (p !== pFace) {
         pFace = p;
-        kbwrap.style.transform = `translateY(${p * (narrow() ? 46 : 64)}px) scale(${1 - p * 0.1})`;
-        kb.style.transform = `rotateX(${24 + p * 16}deg) translateX(-50%)`;
+        const kp = rm ? 0 : p;
+        kbwrap.style.transform = `translateY(${kp * (narrow() ? 46 : 64)}px) scale(${1 - kp * 0.1})`;
+        kb.style.transform = `rotateX(${24 + kp * 16}deg)`;
         panel.style.transform = `translateY(${(1 - p) * (space.y - space.fy)}px) scale(${0.34 + 0.66 * p}, ${0.2 + 0.8 * p})`;
       }
       kbwrap.style.opacity = String(1 - fp * 0.38);
@@ -1050,6 +1051,8 @@
       e.stopPropagation();
       userOpen();
     });
+    addEventListener("pointerdown", interact, true);
+    addEventListener("touchstart", interact, { capture: true, passive: true });
     sec.addEventListener("click", (e) => {
       interact();
       if (st.open && stage.contains(e.target) && !panel.contains(e.target) && !kb.contains(e.target)) setOpen(false, clock());
@@ -1086,27 +1089,30 @@
     const NUDGE = 'That <span class="combo"><kbd>⌘</kbd><kbd>Space</kbd></span> went to your Mac. Here, press <kbd>/</kbd>';
     let metaAt = -9;
     addEventListener("keydown", (e) => {
-      if (!visible || othersOpen()) return;
+      if (!visible || othersOpen() || e.isComposing || e.keyCode === 229) return;
       const inOurs = e.target === input;
-      if (!inOurs && (typing(e.target) || (e.target.closest && e.target.closest("button, a, [role=radio], [role=button], summary") && !kbwrap.contains(e.target) && (e.key === "Enter" || e.key === " ")))) return;
+      const id = toId(e.code);
+      if (id === "commandL" || id === "commandR") metaAt = clock();
+      if (e.ctrlKey || e.altKey || (e.metaKey && !(inOurs && e.key === "Enter"))) {
+        if (id && (inOurs || !typing(document.activeElement))) { st.down.set(id, 1e9); wake(); }
+        return;
+      }
+      if (!inOurs && (typing(e.target) || (document.activeElement !== input && typing(document.activeElement)) || (e.target.closest && e.target.closest("button, a, [role=radio], [role=button], summary") && !kbwrap.contains(e.target) && (e.key === "Enter" || e.key === " ")))) return;
       clearTimeout(typer);
       interact();
       const n = clock();
-      const id = toId(e.code);
-      if (id === "commandL" || id === "commandR") metaAt = n;
       if (id) { st.down.set(id, 1e9); wake(); }
       if (!st.open) {
-        if (e.metaKey || e.ctrlKey || e.altKey) return;
         if (e.key === "/") { e.preventDefault(); e.stopImmediatePropagation(); userOpen(); return; }
         if (e.key.length === 1 && /\S/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); userOpen(e.key); return; }
         return;
       }
       if (!inOurs) {
         if (e.key === "/" ) { e.preventDefault(); e.stopImmediatePropagation(); focusInput(); return; }
-        if (e.key.length === 1 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); e.stopImmediatePropagation(); focusInput(); typeChar(e.key, n); return; }
+        if (e.key.length === 1) { e.preventDefault(); e.stopImmediatePropagation(); focusInput(); typeChar(e.key, n); return; }
       }
       if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); escape(n); }
-      else if (e.key === "Enter") { if (inOurs || !e.target.closest("button, a")) { e.preventDefault(); e.stopImmediatePropagation(); activate(n, e.metaKey); } }
+      else if (e.key === "Enter") { if (inOurs || !e.target.closest("button, a")) { e.preventDefault(); e.stopImmediatePropagation(); activate(n, e.metaKey, true); } }
       else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); moveSel(e.key === "ArrowDown" ? 1 : -1, n); }
       else if (e.key === "Backspace" && inOurs && !input.value && st.scope) { e.preventDefault(); setQuery(""); st.sel = 0; render(n); }
     }, true);
