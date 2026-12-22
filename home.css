@@ -1977,7 +1977,7 @@ button.sw { cursor: pointer; }
 
 @media (max-width: 560px) {
   .pk { --pk-h: 400px; --kb-top: 175px; --pp-top: 0px; --out-top: 40px; padding: 28px 0 56px; }
-  .pk .kb { --u: 22px; padding: 8px; border-radius: 12px; }
+  .pk .kb { --u: 22px; width: calc(14.5 * var(--u) + 16px); aspect-ratio: calc(14.5 * 22 + 16) / calc(5 * 22 + 16); padding: 8px; border-radius: 12px; }
   .pk .cap { font-size: 9px; }
   .pk .cap.sm { font-size: 8px; }
   .pk-panel.pp { --pp-w: calc(var(--pw) - 32px); --row: 40px; }
