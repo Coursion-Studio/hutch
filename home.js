@@ -596,7 +596,8 @@
     const touch = params.has("touch") || matchMedia("(hover: none)").matches;
     const reduced = () => still.matches;
     const narrow = () => innerWidth <= 560;
-    if (touch) $(".pk-verb", sec).textContent = "tap the keys";
+    if (touch) { $(".pk-verb", sec).textContent = "tap the keys"; sec.classList.add("is-touch"); }
+    const go = $(".js-pk-go", sec);
     const HOT = ["commandL", "space"];
     const PLACEHOLDER = input.placeholder;
 
@@ -940,7 +941,6 @@
       at(1.05, (n) => { press(HOT, n, 0.18); openFresh(n); });
       let t = type(1.9, "2+2*3", 9);
       at(t + 0.7, (n) => activate(n));
-      at(t + 1.8, (n) => showNudge(touch ? "Tap the keys to open it here" : 'Press <kbd>/</kbd> to open it here', n));
       t += 2.0;
       slash(t);
       t = type(t + 0.4, "remind 10m tea", 13);
@@ -1003,15 +1003,20 @@
       if (A.i < A.events.length) A.elapsed = Math.min(A.events[A.i].t, A.elapsed + (performance.now() - A.since) / 1000);
       A.running = false;
     }
-    function interact() {
+    function interact(e) {
       if (touched) return;
       touched = true;
+      sec.classList.add("is-mine");
       autoPause();
       if (!A.started) return;
       const n = clock();
       st.ptr = []; st.clickAt = []; st.nudge = null; st.out = null;
       st.down.forEach((v, k) => st.down.set(k, n));
-      if (st.open) setOpen(false, n);
+      const hit = e && e.target instanceof Element ? e.target : null;
+      if (st.open && hit && hit.closest(".pp-results li") && panel.contains(hit)) { wake(); return; }
+      const keep = hit && (panel.contains(hit) || kb.contains(hit) || hit.closest(".js-pk-go, .chip-q"));
+      if (st.open && !keep) setOpen(false, n);
+      st.sel = 0;
       setQuery("");
       render(n);
     }
@@ -1044,6 +1049,8 @@
       focusInput();
     }
     kbwrap.addEventListener("click", () => userOpen());
+    go.addEventListener("click", () => userOpen());
+    panel.addEventListener("click", (e) => { if (st.open && !e.target.closest("li, button")) focusInput(); });
     kbwrap.addEventListener("blur", () => kbwrap.classList.remove("quiet"));
     kbwrap.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" && e.key !== " ") return;
@@ -1086,6 +1093,7 @@
       const sheet = $(".js-bar-sheet");
       return (pal && !pal.hidden) || (sheet && !sheet.hidden);
     };
+    const MODS = ["commandL", "commandR", "shiftL", "shiftR", "optionL", "optionR", "controlL"];
     const NUDGE = 'That <span class="combo"><kbd>⌘</kbd><kbd>Space</kbd></span> went to your Mac. Here, press <kbd>/</kbd>';
     let metaAt = -9;
     addEventListener("keydown", (e) => {
@@ -1094,14 +1102,14 @@
       const id = toId(e.code);
       if (id === "commandL" || id === "commandR") metaAt = clock();
       if (e.ctrlKey || e.altKey || (e.metaKey && !(inOurs && e.key === "Enter"))) {
-        if (id && (inOurs || !typing(document.activeElement))) { st.down.set(id, 1e9); wake(); }
+        if (id && (inOurs || !typing(document.activeElement))) { st.down.set(id, clock() + 1); wake(); }
         return;
       }
       if (!inOurs && (typing(e.target) || (document.activeElement !== input && typing(document.activeElement)) || (e.target.closest && e.target.closest("button, a, [role=radio], [role=button], summary") && !kbwrap.contains(e.target) && (e.key === "Enter" || e.key === " ")))) return;
       clearTimeout(typer);
       interact();
       const n = clock();
-      if (id) { st.down.set(id, 1e9); wake(); }
+      if (id) { st.down.set(id, MODS.includes(id) ? n + 1 : 1e9); wake(); }
       if (!st.open) {
         if (e.key === "/") { e.preventDefault(); e.stopImmediatePropagation(); userOpen(); return; }
         if (e.key.length === 1 && /\S/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); userOpen(e.key); return; }
@@ -1144,7 +1152,7 @@
     still.addEventListener("change", () => { if (reduced()) autoPause(); pFace = -1; wake(); });
 
     const preset = params.get("q");
-    if (preset !== null) { touched = true; openFresh(0, preset); }
+    if (preset !== null) { touched = true; sec.classList.add("is-mine"); openFresh(0, preset); }
     else if (reduced()) { setQuery("2+2*3"); setOpen(true, -99); }
     else render(0, true);
     watch(sec, () => { visible = true; pFace = -1; wake(); autoResume(); }, () => { visible = false; autoPause(); }, 0.4);

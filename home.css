@@ -1831,7 +1831,7 @@ button.sw { cursor: pointer; }
 
 /* ─── Pounce, rising from the keys ─── */
 
-.pk { --pw: 100vw; --pk-h: 500px; --kb-top: 150px; --pp-top: 8px; --out-top: 70px; padding: 72px 0 84px; position: relative; }
+.pk { --pw: 100vw; --pk-h: 500px; --kb-top: 150px; --pp-top: 8px; --out-top: 70px; padding: 36px 0 84px; position: relative; }
 .pk-anchor { position: absolute; top: 0; left: 0; width: 1px; height: 1px; }
 .pk .glow { top: 2%; height: 520px; }
 .pk-stage {
@@ -1950,7 +1950,13 @@ button.sw { cursor: pointer; }
   opacity: 0;
 }
 
-.pk .sec-head.center { margin-top: 18px; }
+.pk-go { display: flex; justify-content: center; margin-top: 6px; }
+.pk-go .btn { position: relative; z-index: 5; padding: 11px 20px; font-size: 15px; transition: transform 0.12s ease, opacity 0.2s ease, visibility 0.2s; }
+.pk-go kbd { min-width: 1.6em; padding: 0 0.42em; font: 600 12px/1.65 var(--rounded); text-align: center; color: inherit; background: rgb(0 0 0 / 0.16); border-radius: 0.42em; }
+.pk.is-touch .pk-go kbd { display: none; }
+.pk.is-mine.is-open .pk-go .btn { opacity: 0; visibility: hidden; }
+
+.pk .sec-head.center { margin-top: 22px; }
 .pk-try { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
 .pk-try-l { align-self: center; font: 600 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-tertiary); margin-right: 4px; }
 .pk-try .chip-q { flex: none; font-family: var(--mono); font-size: 13px; letter-spacing: -0.01em; }
@@ -1970,7 +1976,7 @@ button.sw { cursor: pointer; }
 .pk .chip-q kbd { font-size: 11px; margin-left: 6px; }
 
 @media (max-width: 560px) {
-  .pk { --pk-h: 400px; --kb-top: 175px; --pp-top: 0px; --out-top: 40px; padding: 48px 0 56px; }
+  .pk { --pk-h: 400px; --kb-top: 175px; --pp-top: 0px; --out-top: 40px; padding: 28px 0 56px; }
   .pk .kb { --u: 22px; padding: 8px; border-radius: 12px; }
   .pk .cap { font-size: 9px; }
   .pk .cap.sm { font-size: 8px; }

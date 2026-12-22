@@ -27,7 +27,8 @@ const need = [
   [/<section id="try"[^>]*class="[^"]*\bpk\b/, "the merged Pounce section is #try"],
   [/id="hotkey"/, "old #hotkey links still land on the section"],
   [/class="skip" href="#try"/, "the skip link points at #try"],
-  [/class="[^"]*js-pk/, "the Pounce stage is wired"]
+  [/class="[^"]*js-pk[ "]/, "the Pounce stage is wired"],
+  [/<button[^>]*js-pk-go/, "the Try it button is there"]
 ];
 for (const [re, what] of need) if (!re.test(index)) fails.push(`index.html: ${what}`);
 if ((index.match(/<section id="try"/g) || []).length !== 1) fails.push("index.html: exactly one #try section");
